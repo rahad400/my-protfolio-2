@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, Menu, X } from "lucide-react";
+import { Download, Menu, ShieldCheck, X } from "lucide-react";
 import type { NavLink } from "@/types";
 
 type NavbarProps = {
@@ -120,7 +120,15 @@ export default function Navbar({
         </ul>
 
         {/* Desktop CV CTA */}
-        <div className="hidden md:block">
+        <div className="hidden items-center gap-3 md:flex">
+          <Link
+            href="/admin"
+            aria-label="Admin dashboard"
+            title="Admin"
+            className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-card text-secondary transition-colors hover:border-neon/60 hover:text-neon focus-visible:ring-2 focus-visible:ring-neon focus-visible:outline-none"
+          >
+            <ShieldCheck className="size-5" aria-hidden="true" />
+          </Link>
           <a
             href={cvHref}
             download="Rahad-CV.pdf"
@@ -132,7 +140,16 @@ export default function Navbar({
           </a>
         </div>
 
-        {/* Mobile toggle */}
+        {/* Mobile admin + toggle */}
+        <div className="flex items-center gap-2 md:hidden">
+          <Link
+            href="/admin"
+            aria-label="Admin dashboard"
+            title="Admin"
+            className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-card text-secondary transition-colors hover:border-neon/60 hover:text-neon focus-visible:ring-2 focus-visible:ring-neon focus-visible:outline-none"
+          >
+            <ShieldCheck className="size-5" aria-hidden="true" />
+          </Link>
         <button
           type="button"
           onClick={() => setIsOpen((open) => !open)}
@@ -143,6 +160,7 @@ export default function Navbar({
         >
           {isOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
         </button>
+        </div>
       </nav>
 
       {/* Mobile menu */}
