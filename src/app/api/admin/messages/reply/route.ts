@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { isAdminLoggedIn } from "@/lib/admin-auth";
 import { getMessageById, markReplied } from "@/lib/messages-db";
 import { sendReplyEmail } from "@/lib/send-mail";
@@ -41,6 +41,9 @@ export async function POST(request: Request) {
     );
   }
 
-  await markReplied(original.id, replyText);
+  // Record the reply after responding, so it does not add wait time.
+  after(async () => {
+    await markReplied(original.id, replyText);
+  });
   return NextResponse.json({ ok: true });
 }

@@ -38,13 +38,27 @@ export default function AdminMessages({
 
   async function sendReply(message: PortfolioMessage) {
     if (!replyText.trim() || sending) return;
-    setSending(true);
+    // Show success instantly, send in the background (database +
+    // Gmail take a few seconds on the server).
+    const text = replyText.trim();
+    const previous = messages;
+    setMessages((current) =>
+      current.map((item) =>
+        item.id === message.id
+          ? { ...item, repliedAt: new Date().toISOString(), lastReply: text }
+          : item,
+      ),
+    );
+    setReplyingId(null);
+    setReplyText("");
+    setNotice(`Reply sent to ${message.email}.`);
     setError("");
+    setSending(true);
     try {
       const response = await fetch("/api/admin/messages/reply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: message.id, message: replyText.trim() }),
+        body: JSON.stringify({ id: message.id, message: text }),
       });
       const data = (await response.json().catch(() => ({}))) as {
         error?: string;
@@ -52,22 +66,14 @@ export default function AdminMessages({
       if (!response.ok) {
         throw new Error(data.error ?? "Reply could not be sent.");
       }
-      setMessages((current) =>
-        current.map((item) =>
-          item.id === message.id
-            ? {
-                ...item,
-                repliedAt: new Date().toISOString(),
-                lastReply: replyText.trim(),
-              }
-            : item,
-        ),
-      );
-      setReplyingId(null);
-      setReplyText("");
-      setNotice(`Reply sent to ${message.email}.`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Reply could not be sent.");
+      setMessages(previous);
+      setNotice("");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Reply could not be sent. Please try again.",
+      );
     } finally {
       setSending(false);
     }

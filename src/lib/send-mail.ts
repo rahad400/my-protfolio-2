@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 
 // Sends contact form messages to Rahad's Gmail inbox, and replies
 // from the admin Mailbox back to the sender.
@@ -10,6 +10,11 @@ import nodemailer from "nodemailer";
 export const CONTACT_RECIPIENT =
   process.env.CONTACT_EMAIL || "rahad56709@gmail.com";
 
+// Reuse one pooled Gmail connection between requests (faster).
+const globalForMail = globalThis as unknown as {
+  portfolioMailer?: Transporter;
+};
+
 function getTransporter() {
   // Google shows app passwords with spaces ("xxxx xxxx xxxx xxxx");
   // remove them so login does not fail if they were pasted as shown.
@@ -17,14 +22,18 @@ function getTransporter() {
   if (!appPassword) return null;
 
   const gmailUser = process.env.GMAIL_USER || CONTACT_RECIPIENT;
-  const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: { user: gmailUser, pass: appPassword },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000,
-  });
-  return { transporter, gmailUser };
+  if (!globalForMail.portfolioMailer) {
+    globalForMail.portfolioMailer = nodemailer.createTransport({
+      service: "gmail",
+      pool: true,
+      maxConnections: 2,
+      auth: { user: gmailUser, pass: appPassword },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
+    });
+  }
+  return { transporter: globalForMail.portfolioMailer, gmailUser };
 }
 
 export async function sendContactEmail(input: {
