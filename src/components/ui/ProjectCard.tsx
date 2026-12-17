@@ -41,16 +41,6 @@ export default function ProjectCard({ project, index = 0 }: ProjectCardProps) {
           ) : null}
         </div>
 
-        <ul aria-label="Technologies used" className="flex flex-wrap gap-2">
-          {project.tags.map((tag) => (
-            <li
-              key={tag}
-              className="rounded-full border border-border bg-background/60 px-3 py-1 text-xs font-medium text-secondary"
-            >
-              {tag}
-            </li>
-          ))}
-        </ul>
 
         <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
           <button
