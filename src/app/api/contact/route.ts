@@ -1,4 +1,4 @@
-import { NextResponse, after } from "next/server";
+import { NextResponse } from "next/server";
 import { saveMessage } from "@/lib/messages-db";
 import { sendContactEmail } from "@/lib/send-mail";
 
@@ -40,11 +40,20 @@ export async function POST(request: Request) {
 
   const input = { name, email, subject, message };
 
-  // Save + email after responding, so the visitor does not wait
-  // for the database/Gmail (that took 10+ seconds before).
-  after(async () => {
-    await Promise.allSettled([saveMessage(input), sendContactEmail(input)]);
-  });
+  // The form UI already shows success instantly and sends in the
+  // background, so it is fine for this to take a few seconds.
+  // saved/emailed in the response help debug the setup.
+  const [saved, emailed] = await Promise.all([
+    saveMessage(input),
+    sendContactEmail(input),
+  ]);
 
-  return NextResponse.json({ success: true });
+  if (!saved && !emailed) {
+    return NextResponse.json(
+      { message: "Your message could not be sent. Please try again.", saved, emailed },
+      { status: 502 },
+    );
+  }
+
+  return NextResponse.json({ success: true, saved, emailed });
 }

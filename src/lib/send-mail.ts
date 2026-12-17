@@ -15,7 +15,9 @@ export async function sendContactEmail(input: {
   subject: string;
   message: string;
 }): Promise<boolean> {
-  const appPassword = process.env.GMAIL_APP_PASSWORD;
+  // Google shows app passwords with spaces ("xxxx xxxx xxxx xxxx");
+  // remove them so login does not fail if they were pasted as shown.
+  const appPassword = (process.env.GMAIL_APP_PASSWORD ?? "").replace(/\s+/g, "");
   if (!appPassword) return false;
 
   const gmailUser = process.env.GMAIL_USER || CONTACT_RECIPIENT;
@@ -43,7 +45,11 @@ export async function sendContactEmail(input: {
       ].join("\n"),
     });
     return true;
-  } catch {
+  } catch (error) {
+    console.error(
+      "Contact email failed:",
+      error instanceof Error ? error.message : "unknown error",
+    );
     return false;
   }
 }
