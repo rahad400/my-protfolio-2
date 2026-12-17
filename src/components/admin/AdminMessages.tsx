@@ -65,6 +65,9 @@ export default function AdminMessages({
     setReplyingId(null);
     setReplyText("");
     setNotice(`Reply sent to ${message.email}.`);
+    // Auto move to the Sent box so he sees the sent reply there.
+    setTab("sent");
+    setSearch("");
     setError("");
     setSending(true);
     try {
@@ -81,6 +84,7 @@ export default function AdminMessages({
       }
     } catch (err) {
       setMessages(previous);
+      setTab("inbox");
       setNotice("");
       setError(
         err instanceof Error
