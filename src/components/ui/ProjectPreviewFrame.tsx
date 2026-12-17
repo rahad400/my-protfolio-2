@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ExternalLink,
   Globe,
@@ -22,7 +22,28 @@ export default function ProjectPreviewFrame({
   const [hasError, setHasError] = useState(false);
   const [showFallback, setShowFallback] = useState(false);
   const [isInteractive, setIsInteractive] = useState(false);
+  // The live preview iframe loads a whole external website, which is
+  // heavy. Only start loading it when the card is near the screen,
+  // so the page itself opens fast.
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+
+  useEffect(() => {
+    const element = viewportRef.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "300px" },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   const isPlaceholder = isPlaceholderHref(project.liveUrl);
 
@@ -113,7 +134,7 @@ export default function ProjectPreviewFrame({
       </div>
 
       {/* Responsive fixed-aspect-ratio viewport */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-background">
+      <div ref={viewportRef} className="relative aspect-[4/3] w-full overflow-hidden bg-background">
         {activeFallback ? (
           /* Embedding Block / Placeholder Fallback UI */
           <div
@@ -172,7 +193,7 @@ export default function ProjectPreviewFrame({
           /* Live HTML Iframe Preview */
           <>
             {/* Loading Skeleton */}
-            {isLoading ? (
+            {!shouldLoad || isLoading ? (
               <div
                 aria-hidden="true"
                 className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-background/90 backdrop-blur-sm"
@@ -184,7 +205,8 @@ export default function ProjectPreviewFrame({
               </div>
             ) : null}
 
-            {/* The HTML Iframe */}
+            {/* The HTML Iframe (loads only when near the screen) */}
+            {shouldLoad ? (
             <iframe
               id={titleId}
               src={project.liveUrl}
@@ -198,6 +220,7 @@ export default function ProjectPreviewFrame({
               }}
               className="h-full w-full border-0 bg-background"
             />
+            ) : null}
 
             {/* Scroll protection & interaction toggle overlay */}
             <div
