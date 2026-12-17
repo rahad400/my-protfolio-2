@@ -14,9 +14,20 @@ function getSecret(): string {
   return process.env.SESSION_SECRET ?? "";
 }
 
+// All admin emails: ADMIN_EMAIL plus optional ADMIN_EMAILS
+// (comma-separated) for extra admin accounts.
+export function getAdminEmails(): string[] {
+  const emails = [process.env.ADMIN_EMAIL ?? "", process.env.ADMIN_EMAILS ?? ""]
+    .join(",")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+  return [...new Set(emails)];
+}
+
 export function isAdminConfigured(): boolean {
   return Boolean(
-    process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD && getSecret(),
+    getAdminEmails().length && process.env.ADMIN_PASSWORD && getSecret(),
   );
 }
 
@@ -29,11 +40,13 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 export function checkAdminCredentials(email: string, password: string): boolean {
-  const adminEmail = process.env.ADMIN_EMAIL ?? "";
   const adminPassword = process.env.ADMIN_PASSWORD ?? "";
-  if (!adminEmail || !adminPassword) return false;
+  if (!adminPassword) return false;
 
-  const emailOk = safeEqual(email.trim().toLowerCase(), adminEmail.trim().toLowerCase());
+  const enteredEmail = email.trim().toLowerCase();
+  const emailOk = getAdminEmails().some((adminEmail) =>
+    safeEqual(enteredEmail, adminEmail),
+  );
   const passwordOk = safeEqual(password, adminPassword);
   return emailOk && passwordOk;
 }
