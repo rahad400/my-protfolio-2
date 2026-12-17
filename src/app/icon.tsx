@@ -15,7 +15,6 @@ export default function Icon() {
           background: "#080a08",
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="https://rahad-one-lac.vercel.app/image/rahad.png"
           alt=""
