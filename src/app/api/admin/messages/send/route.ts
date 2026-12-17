@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { isAdminLoggedIn } from "@/lib/auth/admin";
-import { saveSentMessage } from "@/lib/db/messages";
-import { sendNewEmail } from "@/lib/mail/send-email";
+import { isAdminLoggedIn } from "@/server/auth/admin";
+import { saveSentMessage } from "@/server/db/messages";
+import { sendNewEmail } from "@/server/mail/send-email";
 
 // Send a new mail from the admin Mailbox "Sent" box.
 // It goes from Rahad's Gmail and is saved in the Replied box.

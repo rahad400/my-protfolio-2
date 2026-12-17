@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { isAdminLoggedIn } from "@/lib/auth/admin";
+import { isAdminLoggedIn } from "@/server/auth/admin";
 import {
   getAllProjects,
   getProjectsCollection,
   seedProjectsIfEmpty,
   type PortfolioProject,
-} from "@/lib/db/projects";
+} from "@/server/db/projects";
 
 // All admin project APIs check the login cookie first.
 // No login = 401, so only Rahad can change projects.

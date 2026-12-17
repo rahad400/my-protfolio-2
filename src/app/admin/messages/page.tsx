@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Mailbox } from "lucide-react";
-import { isAdminLoggedIn } from "@/lib/auth/admin";
-import { getMessages } from "@/lib/db/messages";
+import { isAdminLoggedIn } from "@/server/auth/admin";
+import { getMessages } from "@/server/db/messages";
 import AdminMessages from "@/components/admin/AdminMessages";
 
 // Mailbox page: contact form messages, only for the logged-in admin.

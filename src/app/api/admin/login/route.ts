@@ -3,7 +3,7 @@ import {
   checkAdminCredentials,
   ensureAdminUser,
   isAdminConfigured,
-} from "@/lib/auth/admin";
+} from "@/server/auth/admin";
 
 // First step of admin login. The login page then signs in with
 // Better Auth (authClient.signIn.email).

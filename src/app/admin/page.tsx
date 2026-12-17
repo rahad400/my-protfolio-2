@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Mailbox } from "lucide-react";
-import { isAdminLoggedIn } from "@/lib/auth/admin";
-import { getAllProjects } from "@/lib/db/projects";
-import { getMessages } from "@/lib/db/messages";
+import { isAdminLoggedIn } from "@/server/auth/admin";
+import { getAllProjects } from "@/server/db/projects";
+import { getMessages } from "@/server/db/messages";
 import AdminProjectsManager from "@/components/admin/AdminProjectsManager";
 
 export const dynamic = "force-dynamic";

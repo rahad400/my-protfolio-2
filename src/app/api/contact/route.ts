@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { saveMessage } from "@/lib/db/messages";
-import { sendContactEmail } from "@/lib/mail/send-email";
+import { saveMessage } from "@/server/db/messages";
+import { sendContactEmail } from "@/server/mail/send-email";
 
 // Contact form: save the message in MongoDB (admin inbox) and email
 // it to rahad56709@gmail.com when GMAIL_APP_PASSWORD is set in Vercel.
