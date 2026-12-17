@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Inbox, Mail, Reply, Search, Send, Trash2, X } from "lucide-react";
+import { CheckCircle2, Inbox, Mail, Pencil, Reply, Search, Send, Trash2, X } from "lucide-react";
 import type { PortfolioMessage } from "@/lib/db/messages";
 
 // Contact form inbox inside the admin dashboard, with a reply form.
@@ -46,7 +46,11 @@ export default function AdminMessages({
 
   function openReply(message: PortfolioMessage) {
     setReplyingId(message.id);
-    setReplyText(`Hi ${message.name},\n\nThank you for your message.\n\n`);
+    // Editing a sent reply starts from the previous reply text.
+    setReplyText(
+      message.lastReply ??
+        `Hi ${message.name},\n\nThank you for your message.\n\n`,
+    );
     setNotice("");
     setError("");
   }
@@ -246,7 +250,15 @@ export default function AdminMessages({
                     }
                     className="inline-flex items-center gap-1.5 rounded-full border border-neon/60 px-4 py-2 text-sm font-semibold text-neon transition-colors hover:bg-neon hover:text-black"
                   >
-                    <Reply className="size-4" aria-hidden="true" /> Reply
+                    {tab === "sent" ? (
+                      <>
+                        <Pencil className="size-4" aria-hidden="true" /> Edit
+                      </>
+                    ) : (
+                      <>
+                        <Reply className="size-4" aria-hidden="true" /> Reply
+                      </>
+                    )}
                   </button>
                   <button
                     type="button"
@@ -303,7 +315,11 @@ export default function AdminMessages({
                       className="inline-flex items-center gap-1.5 rounded-full bg-neon px-5 py-2.5 text-sm font-semibold text-black transition-transform hover:scale-[1.03] disabled:opacity-60"
                     >
                       <Send className="size-4" aria-hidden="true" />
-                      {sending ? "Sending..." : "Send reply"}
+                      {sending
+                        ? "Sending..."
+                        : tab === "sent"
+                          ? "Update reply"
+                          : "Send reply"}
                     </button>
                     <button
                       type="button"
