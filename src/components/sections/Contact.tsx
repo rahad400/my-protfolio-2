@@ -94,7 +94,19 @@ export default function Contact() {
       return;
     }
 
-    setStatus("sending");
+    // Show success instantly and send in the background — saving to
+    // the database + emailing can take a few seconds on the server,
+    // the visitor should not have to wait for that.
+    const submitted = { ...values };
+    setStatus("success");
+    setNotice("Thanks! Your message has been sent. I'll get back to you soon.");
+    setValues(INITIAL_VALUES);
+    setTouched({
+      name: false,
+      email: false,
+      subject: false,
+      message: false,
+    });
 
     try {
       const response = await fetch("/api/contact", {
@@ -104,10 +116,10 @@ export default function Contact() {
           Accept: "application/json",
         },
         body: JSON.stringify({
-          name: values.name.trim(),
-          email: values.email.trim(),
-          subject: values.subject.trim(),
-          message: values.message.trim(),
+          name: submitted.name.trim(),
+          email: submitted.email.trim(),
+          subject: submitted.subject.trim(),
+          message: submitted.message.trim(),
         }),
       });
 
@@ -119,18 +131,9 @@ export default function Contact() {
           data?.message || "Your message could not be sent. Please try again.",
         );
       }
-
-      setStatus("success");
-      setNotice("Thanks! Your message has been sent. I'll get back to you soon.");
-      setValues(INITIAL_VALUES);
-      setTouched({
-        name: false,
-        email: false,
-        subject: false,
-        message: false,
-      });
     } catch (error) {
       setStatus("error");
+      setValues(submitted);
       setNotice(
         error instanceof Error
           ? error.message
