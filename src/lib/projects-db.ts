@@ -118,22 +118,8 @@ export async function getAllProjects(): Promise<PortfolioProject[] | null> {
   }
 }
 
-// Homepage list: visible projects only, featured first, then order.
-// Falls back to static data when the DB is empty/unavailable.
-export async function getHomeProjects(): Promise<Project[]> {
-  const all = await getAllProjects();
-  if (!all || all.length === 0) return [...staticProjects];
-
-  const visible = all
-    .filter((project) => project.visibleOnHome)
-    .sort((a, b) => {
-      if (a.featured !== b.featured) return a.featured ? -1 : 1;
-      return a.order - b.order;
-    });
-
-  if (visible.length === 0) return [...staticProjects];
-
-  return visible.map((project) => ({
+function toPublicProject(project: PortfolioProject): Project {
+  return {
     title: project.title,
     description: project.description,
     tags: project.tags,
@@ -142,5 +128,34 @@ export async function getHomeProjects(): Promise<Project[]> {
     githubUrl: project.githubUrl || undefined,
     backendGithubUrl: project.backendGithubUrl || undefined,
     featured: project.featured,
-  }));
+  };
+}
+
+function sortForDisplay(projects: PortfolioProject[]): PortfolioProject[] {
+  return [...projects].sort((a, b) => {
+    if (a.featured !== b.featured) return a.featured ? -1 : 1;
+    return a.order - b.order;
+  });
+}
+
+// Homepage list: only the projects Rahad selected in /admin
+// (visibleOnHome), featured first, then order, maximum 3.
+// Falls back to static data when the DB is empty/unavailable.
+export async function getHomeProjects(): Promise<Project[]> {
+  const all = await getAllProjects();
+  if (!all || all.length === 0) return [...staticProjects].slice(0, 3);
+
+  const visible = sortForDisplay(all.filter((project) => project.visibleOnHome));
+
+  if (visible.length === 0) return [...staticProjects].slice(0, 3);
+
+  return visible.slice(0, 3).map(toPublicProject);
+}
+
+// Projects page list: every project, selected for homepage or not.
+export async function getAllPublicProjects(): Promise<Project[]> {
+  const all = await getAllProjects();
+  if (!all || all.length === 0) return [...staticProjects];
+
+  return sortForDisplay(all).map(toPublicProject);
 }

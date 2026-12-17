@@ -50,6 +50,7 @@ export default function AdminProjectsManager({
   const [busy, setBusy] = useState(false);
 
   const dbReady = initialProjects !== null;
+  const homeSelectedCount = projects.filter((project) => project.visibleOnHome).length;
 
   function showMessage(text: string) {
     setMessage(text);
@@ -196,6 +197,17 @@ export default function AdminProjectsManager({
           <LogOut className="size-4" aria-hidden="true" /> Logout
         </button>
       </div>
+
+      <p className="rounded-2xl border border-border bg-card/60 px-5 py-4 text-sm text-secondary">
+        Homepage projects:{" "}
+        <span className="font-bold text-white">{Math.min(homeSelectedCount, 3)}/3 selected</span>
+        {homeSelectedCount < 3
+          ? ` — aro ${3 - homeSelectedCount}ta project-e Show click kore homepage-er jonno select koro.`
+          : homeSelectedCount > 3
+            ? " — 3tar beshi select kora ache, homepage-e prothom 3tai dekhabe (Featured ar Order onujayi)."
+            : " — perfect, homepage-e ei 3tai dekhabe."}{" "}
+        Projects page-e sob project dekhabe.
+      </p>
 
       {!dbReady ? (
         <p role="alert" className="rounded-2xl border border-red-500/40 bg-red-500/10 px-5 py-4 text-sm text-red-200">

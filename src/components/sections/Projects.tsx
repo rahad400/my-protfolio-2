@@ -1,13 +1,15 @@
-import { getHomeProjects } from "@/lib/projects-db";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { getAllPublicProjects, getHomeProjects } from "@/lib/projects-db";
 import ProjectCard from "@/components/ui/ProjectCard";
 import SectionTitle from "@/components/ui/SectionTitle";
 import SectionDivider from "@/components/ui/SectionDivider";
 
 // Server component: projects come from MongoDB (managed in /admin).
-// If the database is not set up yet, getHomeProjects falls back to
-// the static list so this section always renders.
-export default async function Projects() {
-  const projects = await getHomeProjects();
+// Homepage shows the 3 projects selected in admin; the /projects
+// page (showAll) shows every project.
+export default async function Projects({ showAll = false }: { showAll?: boolean }) {
+  const projects = showAll ? await getAllPublicProjects() : await getHomeProjects();
 
   return (
     <section id="projects" aria-labelledby="projects-heading" className="relative overflow-hidden py-20 lg:py-28">
@@ -18,9 +20,13 @@ export default async function Projects() {
       />
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionTitle
-          eyebrow="Selected work"
-          title="Things I've been building."
-          description="A look at what I'm building — real projects with live demos and source code."
+          eyebrow={showAll ? "All work" : "Selected work"}
+          title={showAll ? "All my projects." : "Things I've been building."}
+          description={
+            showAll
+              ? "Every project I have built — real projects with live demos and source code."
+              : "A look at what I'm building — real projects with live demos and source code."
+          }
         />
         <ul className="mt-14 grid gap-8 md:grid-cols-3">
           {projects.map((project, index) => (
@@ -29,6 +35,17 @@ export default async function Projects() {
             </li>
           ))}
         </ul>
+        {!showAll ? (
+          <div className="mt-12 flex justify-center">
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-2 rounded-full border border-neon/60 px-6 py-3 text-sm font-semibold text-neon transition-colors hover:bg-neon hover:text-black focus-visible:ring-2 focus-visible:ring-neon focus-visible:outline-none"
+            >
+              View all projects
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+        ) : null}
       </div>
     </section>
   );
