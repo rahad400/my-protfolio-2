@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Mail, Reply, Send, Trash2, X } from "lucide-react";
+import { CheckCircle2, Inbox, Mail, Reply, Send, Trash2, X } from "lucide-react";
 import type { PortfolioMessage } from "@/lib/messages-db";
 
 // Contact form inbox inside the admin dashboard, with a reply form.
@@ -13,6 +13,9 @@ export default function AdminMessages({
   initialMessages: PortfolioMessage[];
 }) {
   const [messages, setMessages] = useState(initialMessages);
+  const [tab, setTab] = useState<"inbox" | "sent">("inbox");
+  const sentMessages = messages.filter((message) => message.repliedAt);
+  const visibleMessages = tab === "inbox" ? messages : sentMessages;
   const [replyingId, setReplyingId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
   const [sending, setSending] = useState(false);
@@ -90,6 +93,56 @@ export default function AdminMessages({
         Reply button-e click kore ekhan thekei reply pathate parba.
       </p>
 
+      {/* Inbox / Sent toggle */}
+      <div
+        role="tablist"
+        aria-label="Mailbox folders"
+        className="mt-5 inline-flex rounded-full border border-border bg-card/60 p-1"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "inbox"}
+          onClick={() => setTab("inbox")}
+          className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
+            tab === "inbox"
+              ? "bg-neon text-black"
+              : "text-secondary hover:text-white"
+          }`}
+        >
+          <Inbox className="size-4" aria-hidden="true" />
+          Inbox
+          <span
+            className={`inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold ${
+              tab === "inbox" ? "bg-black text-neon" : "bg-card text-secondary"
+            }`}
+          >
+            {messages.length}
+          </span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "sent"}
+          onClick={() => setTab("sent")}
+          className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
+            tab === "sent"
+              ? "bg-neon text-black"
+              : "text-secondary hover:text-white"
+          }`}
+        >
+          <Send className="size-4" aria-hidden="true" />
+          Sent
+          <span
+            className={`inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold ${
+              tab === "sent" ? "bg-black text-neon" : "bg-card text-secondary"
+            }`}
+          >
+            {sentMessages.length}
+          </span>
+        </button>
+      </div>
+
       {notice ? (
         <p
           role="status"
@@ -108,11 +161,15 @@ export default function AdminMessages({
         </p>
       ) : null}
 
-      {messages.length === 0 ? (
-        <p className="mt-4 text-sm text-secondary">Ekhono kono message ashe nai.</p>
+      {visibleMessages.length === 0 ? (
+        <p className="mt-4 text-sm text-secondary">
+          {tab === "inbox"
+            ? "Ekhono kono message ashe nai."
+            : "Ekhono kono reply pathao nai. Inbox theke Reply kore pathale ekhane dekhabe."}
+        </p>
       ) : (
         <div className="mt-5 flex flex-col gap-4">
-          {messages.map((message) => (
+          {visibleMessages.map((message) => (
             <article
               key={message.id}
               className="rounded-3xl border border-border bg-card/60 p-5"
