@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Inbox, Mail, Reply, Send, Trash2, X } from "lucide-react";
+import { CheckCircle2, Inbox, Mail, Reply, Search, Send, Trash2, X } from "lucide-react";
 import type { PortfolioMessage } from "@/lib/messages-db";
 
 // Contact form inbox inside the admin dashboard, with a reply form.
@@ -14,8 +14,18 @@ export default function AdminMessages({
 }) {
   const [messages, setMessages] = useState(initialMessages);
   const [tab, setTab] = useState<"inbox" | "sent">("inbox");
+  const [search, setSearch] = useState("");
   const sentMessages = messages.filter((message) => message.repliedAt);
-  const visibleMessages = tab === "inbox" ? messages : sentMessages;
+  const tabMessages = tab === "inbox" ? messages : sentMessages;
+  const query = search.trim().toLowerCase();
+  const visibleMessages = query
+    ? tabMessages.filter((message) =>
+        [message.name, message.email, message.subject, message.message, message.lastReply ?? ""]
+          .join(" ")
+          .toLowerCase()
+          .includes(query),
+      )
+    : tabMessages;
   const [replyingId, setReplyingId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
   const [sending, setSending] = useState(false);
@@ -93,11 +103,12 @@ export default function AdminMessages({
         Reply button-e click kore ekhan thekei reply pathate parba.
       </p>
 
-      {/* Inbox / Sent toggle */}
+      {/* Inbox / Sent toggle + search */}
+      <div className="mt-5 flex flex-wrap items-center gap-3">
       <div
         role="tablist"
         aria-label="Mailbox folders"
-        className="mt-5 inline-flex rounded-full border border-border bg-card/60 p-1"
+        className="inline-flex rounded-full border border-border bg-card/60 p-1"
       >
         <button
           type="button"
@@ -143,6 +154,32 @@ export default function AdminMessages({
         </button>
       </div>
 
+      <label className="relative min-w-56 flex-1 sm:max-w-sm">
+        <Search
+          className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-secondary"
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search name, email, subject..."
+          aria-label="Search messages"
+          className="w-full rounded-full border border-border bg-card/60 py-2.5 pr-10 pl-11 text-sm text-white placeholder:text-secondary focus:border-neon/60 focus:outline-none"
+        />
+        {search ? (
+          <button
+            type="button"
+            onClick={() => setSearch("")}
+            aria-label="Clear search"
+            className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 text-secondary hover:text-white"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        ) : null}
+      </label>
+      </div>
+
       {notice ? (
         <p
           role="status"
@@ -163,9 +200,11 @@ export default function AdminMessages({
 
       {visibleMessages.length === 0 ? (
         <p className="mt-4 text-sm text-secondary">
-          {tab === "inbox"
-            ? "Ekhono kono message ashe nai."
-            : "Ekhono kono reply pathao nai. Inbox theke Reply kore pathale ekhane dekhabe."}
+          {query
+            ? `"${search.trim()}" diye kono message paoa jay nai.`
+            : tab === "inbox"
+              ? "Ekhono kono message ashe nai."
+              : "Ekhono kono reply pathao nai. Inbox theke Reply kore pathale ekhane dekhabe."}
         </p>
       ) : (
         <div className="mt-5 flex flex-col gap-4">
