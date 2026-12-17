@@ -113,7 +113,7 @@ export default function ProjectPreviewFrame({
       </div>
 
       {/* Responsive fixed-aspect-ratio viewport */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-background">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-background">
         {activeFallback ? (
           /* Embedding Block / Placeholder Fallback UI */
           <div
