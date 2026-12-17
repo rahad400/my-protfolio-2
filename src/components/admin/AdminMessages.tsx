@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Inbox, Mail, Pencil, PenLine, Reply, Search, Send, Trash2, X } from "lucide-react";
+import { CheckCircle2, Inbox, Pencil, PenLine, Reply, Search, Send, Trash2, X } from "lucide-react";
 import type { PortfolioMessage } from "@/lib/db/messages";
 
 // Contact form inbox inside the admin dashboard, with a reply form.
@@ -147,16 +147,7 @@ export default function AdminMessages({
 
   return (
     <div className="mt-8">
-      <h2 className="flex items-center gap-2 text-lg font-bold text-white">
-        <Mail className="size-5" aria-hidden="true" />
-        Contact messages ({messages.length})
-      </h2>
-      <p className="mt-1 text-sm text-secondary">
-        Keu contact form theke mail korle ekhane asbe, ar Gmail-eo jabe.
-        Reply button-e click kore ekhan thekei reply pathate parba.
-      </p>
-
-      {/* Inbox / Sent toggle + search */}
+      {/* Inbox / Sent / Replied toggle + search */}
       <div className="mt-5 flex flex-wrap items-center gap-3">
       <div
         role="tablist"
