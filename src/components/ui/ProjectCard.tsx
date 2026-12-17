@@ -51,39 +51,7 @@ export default function ProjectCard({ project, index = 0 }: ProjectCardProps) {
             <Eye className="size-4" aria-hidden="true" />
             View
           </button>
-          <a
-            href={project.liveUrl ?? "#"}
-            {...(livePlaceholder ? { "aria-disabled": "true" } : { target: "_blank", rel: "noreferrer noopener" })}
-            className="inline-flex items-center gap-2 rounded-full bg-neon px-5 py-2.5 text-sm font-semibold text-black transition-transform hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none aria-disabled:opacity-60"
-          >
-            Live Demo
-            <ArrowUpRight className="size-4" aria-hidden="true" />
-          </a>
-          <a
-            href={project.githubUrl ?? "#"}
-            {...(githubPlaceholder ? { "aria-disabled": "true" } : { target: "_blank", rel: "noreferrer noopener" })}
-            className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-neon/60 focus-visible:ring-2 focus-visible:ring-neon focus-visible:outline-none aria-disabled:opacity-60"
-          >
-            <CodeXml className="size-4" aria-hidden="true" />
-            GitHub
-          </a>
-          {project.backendGithubUrl && !isPlaceholderHref(project.backendGithubUrl) ? (
-            <a
-              href={project.backendGithubUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-neon/60 focus-visible:ring-2 focus-visible:ring-neon focus-visible:outline-none"
-            >
-              <CodeXml className="size-4" aria-hidden="true" />
-              Backend
-            </a>
-          ) : null}
         </div>
-        {livePlaceholder || githubPlaceholder ? (
-          <p className="font-mono text-[10px] tracking-widest text-secondary uppercase">
-            Placeholder links — replace in src/data/projects.ts
-          </p>
-        ) : null}
       </div>
       {showDetails ? (
         <div
