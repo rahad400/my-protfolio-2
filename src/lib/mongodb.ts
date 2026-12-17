@@ -30,7 +30,7 @@ export function getMongoClient(): MongoClient | null {
       serverSelectionTimeoutMS: 8000,
       maxPoolSize: 5,
       minPoolSize: 0,
-      maxIdleTimeMS: 10000,
+      maxIdleTimeMS: 300000,
     });
   }
   return globalForMongo.portfolioMongoClient;

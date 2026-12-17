@@ -62,13 +62,13 @@ export default function AdminProjectsManager({
     setMessage("");
   }
 
-  async function refreshProjects() {
-    const response = await fetch("/api/admin/projects");
-    const data = (await response.json().catch(() => ({}))) as {
-      projects?: PortfolioProject[];
-    };
-    if (response.ok && data.projects) setProjects(data.projects);
-    router.refresh();
+  // Buttons update the screen instantly (optimistic) and save in the
+  // background. No extra refetch or page refresh after every click,
+  // so Feature / Show / Hide / Order / Delete feel immediate.
+  function updateLocalProject(updated: PortfolioProject) {
+    setProjects((current) =>
+      current.map((project) => (project.id === updated.id ? updated : project)),
+    );
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -93,14 +93,33 @@ export default function AdminProjectsManager({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        id?: string;
+      };
       if (!response.ok) {
         showError(data.error ?? "Could not save the project.");
         return;
       }
       showMessage(form.id ? "Project updated." : "Project added.");
+      if (form.id) {
+        const existing = projects.find((project) => project.id === form.id);
+        if (existing) {
+          updateLocalProject({
+            ...existing,
+            ...payload,
+            id: existing.id,
+            updatedAt: new Date().toISOString(),
+          });
+        }
+      } else if (data.id) {
+        const now = new Date().toISOString();
+        setProjects((current) => [
+          ...current,
+          { ...payload, id: data.id as string, createdAt: now, updatedAt: now },
+        ]);
+      }
       setForm(emptyForm);
-      await refreshProjects();
     } catch {
       showError("Network error. Try again.");
     } finally {
@@ -122,35 +141,40 @@ export default function AdminProjectsManager({
       visibleOnHome: project.visibleOnHome,
       order: String(project.order),
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   }
 
   async function saveProject(project: PortfolioProject, changes: Partial<PortfolioProject>) {
     const updated = { ...project, ...changes };
-    const response = await fetch("/api/admin/projects", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(updated),
-    });
-    if (!response.ok) {
-      showError("Could not update the project.");
-      return;
+    updateLocalProject(updated);
+    try {
+      const response = await fetch("/api/admin/projects", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updated),
+      });
+      if (!response.ok) throw new Error("save failed");
+      showMessage("Project updated.");
+    } catch {
+      updateLocalProject(project);
+      showError("Could not update the project. Change reverted.");
     }
-    showMessage("Project updated.");
-    await refreshProjects();
   }
 
   async function deleteProject(project: PortfolioProject) {
     if (!window.confirm(`Delete "${project.title}"? This cannot be undone.`)) return;
-    const response = await fetch(`/api/admin/projects?id=${project.id}`, {
-      method: "DELETE",
-    });
-    if (!response.ok) {
-      showError("Could not delete the project.");
-      return;
+    const previous = projects;
+    setProjects((current) => current.filter((item) => item.id !== project.id));
+    try {
+      const response = await fetch(`/api/admin/projects?id=${project.id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error("delete failed");
+      showMessage("Project deleted.");
+    } catch {
+      setProjects(previous);
+      showError("Could not delete the project. It is back in the list.");
     }
-    showMessage("Project deleted.");
-    await refreshProjects();
   }
 
   async function seedProjects() {
@@ -161,12 +185,15 @@ export default function AdminProjectsManager({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ seed: true }),
       });
+      const data = (await response.json().catch(() => ({}))) as {
+        projects?: PortfolioProject[];
+      };
       if (!response.ok) {
         showError("Could not seed projects.");
         return;
       }
       showMessage("Starter projects added.");
-      await refreshProjects();
+      if (data.projects) setProjects(data.projects);
     } finally {
       setBusy(false);
     }
@@ -331,6 +358,7 @@ export default function AdminProjectsManager({
                   <label className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm text-secondary">
                     Order
                     <input
+                      key={project.order}
                       type="number"
                       defaultValue={project.order}
                       onBlur={(e) => {
