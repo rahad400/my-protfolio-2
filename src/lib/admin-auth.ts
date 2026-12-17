@@ -15,7 +15,7 @@ export { getAdminEmails };
 export function isAdminConfigured(): boolean {
   return Boolean(
     getAdminEmails().length &&
-      process.env.ADMIN_PASSWORD &&
+      (process.env.ADMIN_PASSWORD || process.env.ADMIN_PASS) &&
       getAuthSecret() &&
       getMongoUri(),
   );
@@ -30,7 +30,7 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 export function checkAdminCredentials(email: string, password: string): boolean {
-  const adminPassword = process.env.ADMIN_PASSWORD ?? "";
+  const adminPassword = process.env.ADMIN_PASSWORD || process.env.ADMIN_PASS || "";
   if (!adminPassword) return false;
 
   const enteredEmail = email.trim().toLowerCase();
@@ -48,7 +48,7 @@ export function checkAdminCredentials(email: string, password: string): boolean 
 // updated to match, so login keeps working with the new password.
 export async function ensureAdminUser(email: string): Promise<boolean> {
   const auth = getAuth();
-  const adminPassword = process.env.ADMIN_PASSWORD ?? "";
+  const adminPassword = process.env.ADMIN_PASSWORD || process.env.ADMIN_PASS || "";
   if (!auth || !adminPassword) return false;
 
   const normalizedEmail = email.trim().toLowerCase();
