@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
-import { getAuth } from "@/lib/auth";
+import { getAuth } from "@/lib/auth/better-auth";
 
 // Kept for compatibility; the dashboard normally signs out with
 // Better Auth directly (authClient.signOut).

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { isAdminLoggedIn } from "@/lib/admin-auth";
-import { deleteMessage, getMessages } from "@/lib/messages-db";
+import { isAdminLoggedIn } from "@/lib/auth/admin";
+import { deleteMessage, getMessages } from "@/lib/db/messages";
 
 // Admin inbox API. Only the logged-in admin can read/delete messages.
 

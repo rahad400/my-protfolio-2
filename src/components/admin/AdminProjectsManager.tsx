@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LogOut, Pencil, Plus, Star, Trash2 } from "lucide-react";
-import type { PortfolioProject } from "@/lib/projects-db";
-import { authClient } from "@/lib/auth-client";
+import type { PortfolioProject } from "@/lib/db/projects";
+import { authClient } from "@/lib/auth/client";
 
 type FormState = {
   id: string;

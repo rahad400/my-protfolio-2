@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { getAllPublicProjects, getHomeProjects } from "@/lib/projects-db";
+import { getAllPublicProjects, getHomeProjects } from "@/lib/db/projects";
 import ProjectCard from "@/components/ui/ProjectCard";
 import SectionTitle from "@/components/ui/SectionTitle";
 import SectionDivider from "@/components/ui/SectionDivider";

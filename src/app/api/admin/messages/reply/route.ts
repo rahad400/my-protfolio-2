@@ -1,7 +1,7 @@
 import { NextResponse, after } from "next/server";
-import { isAdminLoggedIn } from "@/lib/admin-auth";
-import { getMessageById, markReplied } from "@/lib/messages-db";
-import { sendReplyEmail } from "@/lib/send-mail";
+import { isAdminLoggedIn } from "@/lib/auth/admin";
+import { getMessageById, markReplied } from "@/lib/db/messages";
+import { sendReplyEmail } from "@/lib/mail/send-email";
 
 // Reply to a contact message from the admin Mailbox.
 // The reply goes from Rahad's Gmail to the sender's email.

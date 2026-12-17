@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2, Inbox, Mail, Reply, Search, Send, Trash2, X } from "lucide-react";
-import type { PortfolioMessage } from "@/lib/messages-db";
+import type { PortfolioMessage } from "@/lib/db/messages";
 
 // Contact form inbox inside the admin dashboard, with a reply form.
 // Replies go from Rahad's Gmail to the sender.
