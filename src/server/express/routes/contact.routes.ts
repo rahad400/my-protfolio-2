@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { saveMessage } from "../../db/messages";
 import { sendContactEmail } from "../../mail/send-email";
 import { rateLimit } from "../middleware/rate-limit";
@@ -8,7 +8,17 @@ import { rateLimit } from "../middleware/rate-limit";
 
 const router = Router();
 
-router.post("/", rateLimit(5, 10 * 60 * 1000), async (req, res) => {
+type ContactBody = {
+  name?: string;
+  email?: string;
+  subject?: string;
+  message?: string;
+};
+
+router.post(
+  "/",
+  rateLimit(5, 10 * 60 * 1000),
+  async (req: Request<unknown, unknown, ContactBody>, res: Response) => {
   const name = String(req.body?.name ?? "").trim().slice(0, 100);
   const email = String(req.body?.email ?? "").trim().slice(0, 200);
   const subject = String(req.body?.subject ?? "").trim().slice(0, 200);
@@ -26,7 +36,8 @@ router.post("/", rateLimit(5, 10 * 60 * 1000), async (req, res) => {
   if (!saved && !emailed) {
     return res.status(502).json({ error: "Message could not be sent." });
   }
-  return res.json({ success: true, saved, emailed });
-});
+    return res.json({ success: true, saved, emailed });
+  },
+);
 
 export default router;

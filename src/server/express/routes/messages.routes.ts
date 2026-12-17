@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import {
   deleteMessage,
   getMessageById,
@@ -15,16 +15,21 @@ import { verifyAdmin, verifyToken } from "../middleware/verify-jwt";
 const router = Router();
 router.use(verifyToken, verifyAdmin);
 
-router.get("/", async (_req, res) => {
+router.get("/", async (_req: Request, res: Response) => {
   res.json(await getMessages());
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", async (req: Request<{ id: string }>, res: Response) => {
   const deleted = await deleteMessage(req.params.id);
   res.status(deleted ? 200 : 404).json({ ok: deleted });
 });
 
-router.post("/reply", async (req, res) => {
+type ReplyBody = { id?: string; message?: string };
+type SendBody = { to?: string; subject?: string; message?: string };
+
+router.post(
+  "/reply",
+  async (req: Request<unknown, unknown, ReplyBody>, res: Response) => {
   const id = String(req.body?.id ?? "");
   const replyText = String(req.body?.message ?? "").trim().slice(0, 5000);
   if (!id || !replyText) {
@@ -46,11 +51,14 @@ router.post("/reply", async (req, res) => {
     return res.status(502).json({ error: "Reply could not be sent." });
   }
 
-  await markReplied(original.id, replyText);
-  return res.json({ ok: true });
-});
+    await markReplied(original.id, replyText);
+    return res.json({ ok: true });
+  },
+);
 
-router.post("/send", async (req, res) => {
+router.post(
+  "/send",
+  async (req: Request<unknown, unknown, SendBody>, res: Response) => {
   const to = String(req.body?.to ?? "").trim().slice(0, 200);
   const subject = String(req.body?.subject ?? "").trim().slice(0, 200);
   const message = String(req.body?.message ?? "").trim().slice(0, 5000);
@@ -64,8 +72,9 @@ router.post("/send", async (req, res) => {
     return res.status(502).json({ error: "Mail could not be sent." });
   }
 
-  const saved = await saveSentMessage({ to, subject, message });
-  return res.json({ ok: true, message: saved });
-});
+    const saved = await saveSentMessage({ to, subject, message });
+    return res.json({ ok: true, message: saved });
+  },
+);
 
 export default router;

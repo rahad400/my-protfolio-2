@@ -1,4 +1,5 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
+import type { Project } from "@/types";
 import { getAllPublicProjects, getHomeProjects } from "../../db/projects";
 
 // Public project list. Cached in memory for 60 seconds so many
@@ -7,7 +8,8 @@ import { getAllPublicProjects, getHomeProjects } from "../../db/projects";
 
 const router = Router();
 
-let cache: { at: number; all: unknown; home: unknown } | null = null;
+type ProjectsCache = { at: number; all: Project[]; home: Project[] };
+let cache: ProjectsCache | null = null;
 const CACHE_MS = 60 * 1000;
 
 async function getCachedProjects() {
@@ -20,12 +22,12 @@ async function getCachedProjects() {
   return cache;
 }
 
-router.get("/", async (_req, res) => {
+router.get("/", async (_req: Request, res: Response) => {
   const { all } = await getCachedProjects();
   res.json(all);
 });
 
-router.get("/home", async (_req, res) => {
+router.get("/home", async (_req: Request, res: Response) => {
   const { home } = await getCachedProjects();
   res.json(home);
 });

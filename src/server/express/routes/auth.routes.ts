@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import jwt from "jsonwebtoken";
 import { getAdminEmails } from "../../auth/admin-emails";
 import { getJwtSecret } from "../middleware/verify-jwt";
@@ -16,7 +16,12 @@ function passwordMatches(given: string, expected: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-router.post("/login", rateLimit(10, 15 * 60 * 1000), (req, res) => {
+type LoginBody = { email?: string; password?: string };
+
+router.post(
+  "/login",
+  rateLimit(10, 15 * 60 * 1000),
+  (req: Request<unknown, unknown, LoginBody>, res: Response) => {
   const email = String(req.body?.email ?? "").trim().toLowerCase();
   const password = String(req.body?.password ?? "");
   const adminPassword = process.env.ADMIN_PASSWORD || process.env.ADMIN_PASS || "";
@@ -32,7 +37,8 @@ router.post("/login", rateLimit(10, 15 * 60 * 1000), (req, res) => {
   const token = jwt.sign({ email, role: "admin" }, secret, {
     expiresIn: "7d",
   });
-  return res.json({ token, email, role: "admin" });
-});
+    return res.json({ token, email, role: "admin" });
+  },
+);
 
 export default router;
