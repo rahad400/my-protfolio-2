@@ -24,7 +24,7 @@ export default function AdminMessages({
   }
 
   return (
-    <div className="mt-14">
+    <div className="mt-8">
       <h2 className="flex items-center gap-2 text-lg font-bold text-white">
         <Mail className="size-5" aria-hidden="true" />
         Contact messages ({messages.length})

@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Mailbox } from "lucide-react";
 import { isAdminLoggedIn } from "@/lib/admin-auth";
 import { getAllProjects } from "@/lib/projects-db";
 import { getMessages } from "@/lib/messages-db";
 import AdminProjectsManager from "@/components/admin/AdminProjectsManager";
-import AdminMessages from "@/components/admin/AdminMessages";
 
 export const dynamic = "force-dynamic";
 
@@ -19,13 +20,28 @@ export default async function AdminPage() {
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold tracking-tight text-white">Admin Dashboard</h1>
-      <p className="mt-2 text-sm text-secondary">
-        Add, edit or delete projects. Control which ones show on the homepage,
-        which are featured, and their order.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-white">Admin Dashboard</h1>
+          <p className="mt-2 text-sm text-secondary">
+            Add, edit or delete projects. Control which ones show on the homepage,
+            which are featured, and their order.
+          </p>
+        </div>
+        <Link
+          href="/admin/messages"
+          className="relative inline-flex items-center gap-2 rounded-full bg-neon px-6 py-3 text-sm font-semibold text-black transition-transform hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
+        >
+          <Mailbox className="size-5" aria-hidden="true" />
+          Mailbox
+          {messages.length > 0 ? (
+            <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-black px-1.5 py-0.5 text-xs font-bold text-neon">
+              {messages.length}
+            </span>
+          ) : null}
+        </Link>
+      </div>
       <AdminProjectsManager initialProjects={projects} />
-      <AdminMessages initialMessages={messages} />
     </section>
   );
 }
