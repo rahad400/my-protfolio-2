@@ -32,8 +32,22 @@ const globalForMongo = globalThis as unknown as {
   portfolioMongoClient?: Promise<MongoClient>;
 };
 
+// Database connection can be set two ways:
+// 1) MONGO_USR + MONGO_PASS + MONGO_CLUSTER (cluster host, e.g.
+//    cluster0.xxxxx.mongodb.net) — optional MONGO_DB for db name.
+// 2) A full MONGODB_URI connection string.
+function getMongoUri(): string | null {
+  if (process.env.MONGODB_URI) return process.env.MONGODB_URI;
+  const user = process.env.MONGO_USR;
+  const pass = process.env.MONGO_PASS;
+  const cluster = process.env.MONGO_CLUSTER;
+  if (!user || !pass || !cluster) return null;
+  const db = process.env.MONGO_DB || "portfolio";
+  return `mongodb+srv://${encodeURIComponent(user)}:${encodeURIComponent(pass)}@${cluster}/${db}?retryWrites=true&w=majority`;
+}
+
 function getClient(): Promise<MongoClient> | null {
-  const uri = process.env.MONGODB_URI;
+  const uri = getMongoUri();
   if (!uri) return null;
   if (!globalForMongo.portfolioMongoClient) {
     globalForMongo.portfolioMongoClient = new MongoClient(uri, {

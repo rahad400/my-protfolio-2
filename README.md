@@ -48,3 +48,5 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
 - `ADMIN_EMAILS` (optional): extra admin emails, comma-separated. All admin emails use the same `ADMIN_PASSWORD`.
+
+- MongoDB: either `MONGO_USR` + `MONGO_PASS` + `MONGO_CLUSTER` (optional `MONGO_DB`), or a full `MONGODB_URI`.
