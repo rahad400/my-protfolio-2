@@ -4,13 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, Menu, ShieldCheck, X } from "lucide-react";
+import { Menu, ShieldCheck, X } from "lucide-react";
 import type { NavLink } from "@/types";
 
 type NavbarProps = {
   brand?: string;
   links?: readonly NavLink[];
-  cvHref?: string;
 };
 
 const DEFAULT_LINKS: readonly NavLink[] = [
@@ -26,7 +25,6 @@ const DEFAULT_LINKS: readonly NavLink[] = [
 export default function Navbar({
   brand = "RAHAD",
   links = DEFAULT_LINKS,
-  cvHref = "/resume/Rahad-CV.pdf",
 }: NavbarProps) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
@@ -119,7 +117,7 @@ export default function Navbar({
           })}
         </ul>
 
-        {/* Desktop CV CTA */}
+        {/* Desktop admin icon */}
         <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/admin"
@@ -129,15 +127,6 @@ export default function Navbar({
           >
             <ShieldCheck className="size-5" aria-hidden="true" />
           </Link>
-          <a
-            href={cvHref}
-            download="Rahad-CV.pdf"
-            aria-label="Download CV"
-            className="inline-flex items-center gap-1.5 rounded-full bg-neon px-5 py-2.5 text-sm font-semibold text-black transition-transform hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
-          >
-            Download CV
-            <Download className="size-4" aria-hidden="true" />
-          </a>
         </div>
 
         {/* Mobile admin + toggle */}
@@ -203,18 +192,6 @@ export default function Navbar({
                   </motion.li>
                 );
               })}
-              <li className="pt-2">
-                <a
-                  href={cvHref}
-                  download="Rahad-CV.pdf"
-                  onClick={closeMenu}
-                  aria-label="Download CV"
-                  className="flex items-center justify-center gap-2 rounded-xl bg-neon px-4 py-3 text-base font-semibold text-black focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
-                >
-                  Download CV
-                  <Download className="size-4" aria-hidden="true" />
-                </a>
-              </li>
             </ul>
           </motion.div>
         ) : null}
