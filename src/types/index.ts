@@ -26,6 +26,7 @@ export type Project = {
   liveUrl?: string;
   /** Use "#" as a placeholder until real URLs are provided. */
   githubUrl?: string;
+  backendGithubUrl?: string;
   image?: string;
   featured?: boolean;
 };

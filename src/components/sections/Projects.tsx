@@ -1,11 +1,14 @@
-"use client";
-
-import { projects } from "@/data/projects";
+import { getHomeProjects } from "@/lib/projects-db";
 import ProjectCard from "@/components/ui/ProjectCard";
 import SectionTitle from "@/components/ui/SectionTitle";
 import SectionDivider from "@/components/ui/SectionDivider";
 
-export default function Projects() {
+// Server component: projects come from MongoDB (managed in /admin).
+// If the database is not set up yet, getHomeProjects falls back to
+// the static list so this section always renders.
+export default async function Projects() {
+  const projects = await getHomeProjects();
+
   return (
     <section id="projects" aria-labelledby="projects-heading" className="relative overflow-hidden py-20 lg:py-28">
       <SectionDivider  position="top" />

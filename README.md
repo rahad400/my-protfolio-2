@@ -1,5 +1,17 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Admin dashboard
+
+Go to `/admin/login` and log in with the admin email/password to add,
+edit or delete projects, and control which projects show on the
+homepage (featured, visible, order). Projects are stored in MongoDB
+(`portfolio_projects` collection). If the database is not connected,
+the homepage falls back to the static list in `src/data/projects.ts`.
+
+Set these environment variables in Vercel (see `.env.example`):
+`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `MONGODB_URI`.
+Never commit real values.
+
 ## Getting Started
 
 First, run the development server:

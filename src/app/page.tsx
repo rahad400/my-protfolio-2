@@ -7,6 +7,10 @@ import Hero from "@/components/sections/Hero";
 import Journey from "@/components/sections/Journey";
 import Education from "@/components/sections/Education";
 
+// Re-check the projects database every minute so admin changes
+// (add/edit/featured/visibility) show up on the homepage.
+export const revalidate = 60;
+
 export default function Home() {
   return (
     <>
