@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
+import { saveMessage } from "@/lib/messages-db";
+import { sendContactEmail } from "@/lib/send-mail";
 
-const RECIPIENT = "rahad56709@gmail.com";
+// Contact form: save the message in MongoDB (admin inbox) and email
+// it to rahad56709@gmail.com when GMAIL_APP_PASSWORD is set in Vercel.
 
 type ContactPayload = {
   name?: string;
@@ -18,10 +21,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Invalid request." }, { status: 400 });
   }
 
-  const name = payload.name?.trim() ?? "";
-  const email = payload.email?.trim() ?? "";
-  const subject = payload.subject?.trim() ?? "";
-  const message = payload.message?.trim() ?? "";
+  const name = (payload.name ?? "").trim().slice(0, 100);
+  const email = (payload.email ?? "").trim().slice(0, 200);
+  const subject = (payload.subject ?? "").trim().slice(0, 200);
+  const message = (payload.message ?? "").trim().slice(0, 5000);
 
   if (
     !name ||
@@ -35,39 +38,18 @@ export async function POST(request: Request) {
     );
   }
 
-  try {
-    const response = await fetch(`https://formsubmit.co/ajax/${RECIPIENT}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify({
-        name,
-        email,
-        _replyto: email,
-        _subject: subject,
-        message,
-        _template: "table",
-        _captcha: "false",
-      }),
-    });
+  const input = { name, email, subject, message };
+  const [saved, emailed] = await Promise.all([
+    saveMessage(input),
+    sendContactEmail(input),
+  ]);
 
-    const data: { success?: boolean; message?: string } | null =
-      await response.json().catch(() => null);
-
-    if (!response.ok || data?.success === false) {
-      return NextResponse.json(
-        { message: data?.message || "Your message could not be sent." },
-        { status: 502 },
-      );
-    }
-
-    return NextResponse.json({ success: true });
-  } catch {
+  if (!saved && !emailed) {
     return NextResponse.json(
       { message: "Your message could not be sent. Please try again." },
       { status: 502 },
     );
   }
+
+  return NextResponse.json({ success: true });
 }

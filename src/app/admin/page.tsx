@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 import { isAdminLoggedIn } from "@/lib/admin-auth";
 import { getAllProjects } from "@/lib/projects-db";
+import { getMessages } from "@/lib/messages-db";
 import AdminProjectsManager from "@/components/admin/AdminProjectsManager";
+import AdminMessages from "@/components/admin/AdminMessages";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +12,10 @@ export default async function AdminPage() {
     redirect("/admin/login");
   }
 
-  const projects = await getAllProjects();
+  const [projects, messages] = await Promise.all([
+    getAllProjects(),
+    getMessages(),
+  ]);
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
@@ -20,6 +25,7 @@ export default async function AdminPage() {
         which are featured, and their order.
       </p>
       <AdminProjectsManager initialProjects={projects} />
+      <AdminMessages initialMessages={messages} />
     </section>
   );
 }
