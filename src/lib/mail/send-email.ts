@@ -105,3 +105,30 @@ export async function sendReplyEmail(input: {
     return false;
   }
 }
+
+// New mail from the admin Mailbox "Sent" box: Rahad writes to anyone.
+export async function sendNewEmail(input: {
+  to: string;
+  subject: string;
+  message: string;
+}): Promise<boolean> {
+  const mail = getTransporter();
+  if (!mail) return false;
+
+  try {
+    await mail.transporter.sendMail({
+      from: `"Rahad" <${mail.gmailUser}>`,
+      to: input.to,
+      replyTo: CONTACT_RECIPIENT,
+      subject: input.subject,
+      text: input.message,
+    });
+    return true;
+  } catch (error) {
+    console.error(
+      "New email failed:",
+      error instanceof Error ? error.message : "unknown error",
+    );
+    return false;
+  }
+}

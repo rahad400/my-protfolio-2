@@ -110,3 +110,32 @@ export async function markReplied(
     // Reply email already sent; failing to record it is not fatal.
   }
 }
+
+// Mail Rahad sends himself from the Mailbox "Sent" box is saved as a
+// replied message, so it shows in the Replied box.
+export async function saveSentMessage(input: {
+  to: string;
+  subject: string;
+  message: string;
+}): Promise<PortfolioMessage | null> {
+  const collection = await getMessagesCollection();
+  if (!collection) return null;
+  const now = new Date().toISOString();
+  const doc: MessageDocument = {
+    _id: new ObjectId(),
+    name: input.to,
+    email: input.to,
+    subject: input.subject,
+    message: "",
+    createdAt: now,
+    repliedAt: now,
+    lastReply: input.message,
+  };
+  try {
+    await collection.insertOne(doc);
+    const { _id, ...rest } = doc;
+    return { id: _id.toString(), ...rest };
+  } catch {
+    return null;
+  }
+}

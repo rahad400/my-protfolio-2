@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Inbox, Mail, Pencil, Reply, Search, Send, Trash2, X } from "lucide-react";
+import { CheckCircle2, Inbox, Mail, Pencil, PenLine, Reply, Search, Send, Trash2, X } from "lucide-react";
 import type { PortfolioMessage } from "@/lib/db/messages";
 
 // Contact form inbox inside the admin dashboard, with a reply form.
@@ -13,12 +13,13 @@ export default function AdminMessages({
   initialMessages: PortfolioMessage[];
 }) {
   const [messages, setMessages] = useState(initialMessages);
-  const [tab, setTab] = useState<"inbox" | "sent">("inbox");
+  const [tab, setTab] = useState<"inbox" | "sent" | "replied">("inbox");
   const [search, setSearch] = useState("");
-  // Replied mail leaves the Inbox and lives only in Sent.
+  // Inbox: reply baki mail. Sent: notun mail pathanor box.
+  // Replied: reply kora sob mail ekhane thake.
   const inboxMessages = messages.filter((message) => !message.repliedAt);
-  const sentMessages = messages.filter((message) => message.repliedAt);
-  const tabMessages = tab === "inbox" ? inboxMessages : sentMessages;
+  const repliedMessages = messages.filter((message) => message.repliedAt);
+  const tabMessages = tab === "inbox" ? inboxMessages : repliedMessages;
   const query = search.trim().toLowerCase();
   const visibleMessages = query
     ? tabMessages.filter((message) =>
@@ -33,6 +34,48 @@ export default function AdminMessages({
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  // Sent box: write a new mail to anyone.
+  const [newTo, setNewTo] = useState("");
+  const [newSubject, setNewSubject] = useState("");
+  const [newMessage, setNewMessage] = useState("");
+  const [sendingNew, setSendingNew] = useState(false);
+
+  async function sendNewMail() {
+    if (sendingNew) return;
+    setSendingNew(true);
+    setNotice("");
+    setError("");
+    try {
+      const response = await fetch("/api/admin/messages/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          to: newTo.trim(),
+          subject: newSubject.trim(),
+          message: newMessage.trim(),
+        }),
+      });
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        message?: PortfolioMessage | null;
+      };
+      if (!response.ok) {
+        throw new Error(data.error ?? "Mail could not be sent.");
+      }
+      if (data.message) {
+        setMessages((current) => [data.message as PortfolioMessage, ...current]);
+      }
+      setNotice(`Mail sent to ${newTo.trim()}. Replied box-e save hoise.`);
+      setNewTo("");
+      setNewSubject("");
+      setNewMessage("");
+      setTab("replied");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Mail could not be sent.");
+    } finally {
+      setSendingNew(false);
+    }
+  }
 
   async function removeMessage(message: PortfolioMessage) {
     if (!window.confirm(`Delete message from ${message.name}?`)) return;
@@ -72,7 +115,7 @@ export default function AdminMessages({
     setReplyText("");
     setNotice(`Reply sent to ${message.email}.`);
     // Auto move to the Sent box so he sees the sent reply there.
-    setTab("sent");
+    setTab("replied");
     setSearch("");
     setError("");
     setSending(true);
@@ -152,18 +195,33 @@ export default function AdminMessages({
               : "text-secondary hover:text-white"
           }`}
         >
-          <Send className="size-4" aria-hidden="true" />
+          <PenLine className="size-4" aria-hidden="true" />
           Sent
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "replied"}
+          onClick={() => setTab("replied")}
+          className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
+            tab === "replied"
+              ? "bg-neon text-black"
+              : "text-secondary hover:text-white"
+          }`}
+        >
+          <Send className="size-4" aria-hidden="true" />
+          Replied
           <span
             className={`inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold ${
-              tab === "sent" ? "bg-black text-neon" : "bg-card text-secondary"
+              tab === "replied" ? "bg-black text-neon" : "bg-card text-secondary"
             }`}
           >
-            {sentMessages.length}
+            {repliedMessages.length}
           </span>
         </button>
       </div>
 
+      {tab !== "sent" ? (
       <label className="relative min-w-56 flex-1 sm:max-w-sm">
         <Search
           className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-secondary"
@@ -188,6 +246,7 @@ export default function AdminMessages({
           </button>
         ) : null}
       </label>
+      ) : null}
       </div>
 
       {notice ? (
@@ -208,13 +267,57 @@ export default function AdminMessages({
         </p>
       ) : null}
 
-      {visibleMessages.length === 0 ? (
+      {tab === "sent" ? (
+        <div className="mt-5 rounded-3xl border border-border bg-card/60 p-5">
+          <h3 className="flex items-center gap-2 font-bold text-white">
+            <PenLine className="size-4 text-neon" aria-hidden="true" />
+            Notun mail pathao
+          </h3>
+          <div className="mt-4 flex flex-col gap-3">
+            <input
+              type="email"
+              value={newTo}
+              onChange={(event) => setNewTo(event.target.value)}
+              placeholder="To: kar email-e pathaba"
+              aria-label="Recipient email"
+              className="w-full rounded-2xl border border-border bg-background/60 px-4 py-3 text-sm text-white placeholder:text-secondary focus:border-neon/60 focus:outline-none"
+            />
+            <input
+              type="text"
+              value={newSubject}
+              onChange={(event) => setNewSubject(event.target.value)}
+              placeholder="Subject"
+              aria-label="Subject"
+              className="w-full rounded-2xl border border-border bg-background/60 px-4 py-3 text-sm text-white placeholder:text-secondary focus:border-neon/60 focus:outline-none"
+            />
+            <textarea
+              value={newMessage}
+              onChange={(event) => setNewMessage(event.target.value)}
+              rows={7}
+              placeholder="Message likho..."
+              aria-label="Message"
+              className="w-full resize-y rounded-2xl border border-border bg-background/60 px-4 py-3 text-sm text-white placeholder:text-secondary focus:border-neon/60 focus:outline-none"
+            />
+            <div>
+              <button
+                type="button"
+                onClick={sendNewMail}
+                disabled={sendingNew || !newTo.trim() || !newSubject.trim() || !newMessage.trim()}
+                className="inline-flex items-center gap-2 rounded-full bg-neon px-6 py-3 text-sm font-bold text-black transition-opacity disabled:opacity-50"
+              >
+                <Send className="size-4" aria-hidden="true" />
+                {sendingNew ? "Sending..." : "Send mail"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : visibleMessages.length === 0 ? (
         <p className="mt-4 text-sm text-secondary">
           {query
             ? `"${search.trim()}" diye kono message paoa jay nai.`
             : tab === "inbox"
               ? messages.length > 0
-                ? "Inbox khali — sob message-er reply hoye geche, Sent box-e ache."
+                ? "Inbox khali — sob message-er reply hoye geche, Replied box-e ache."
                 : "Ekhono kono message ashe nai."
               : "Ekhono kono reply pathao nai. Inbox theke Reply kore pathale ekhane dekhabe."}
         </p>
@@ -250,7 +353,7 @@ export default function AdminMessages({
                     }
                     className="inline-flex items-center gap-1.5 rounded-full border border-neon/60 px-4 py-2 text-sm font-semibold text-neon transition-colors hover:bg-neon hover:text-black"
                   >
-                    {tab === "sent" ? (
+                    {tab === "replied" ? (
                       <>
                         <Pencil className="size-4" aria-hidden="true" /> Edit
                       </>
@@ -317,7 +420,7 @@ export default function AdminMessages({
                       <Send className="size-4" aria-hidden="true" />
                       {sending
                         ? "Sending..."
-                        : tab === "sent"
+                         : tab === "replied"
                           ? "Update reply"
                           : "Send reply"}
                     </button>
