@@ -11,6 +11,8 @@ export type PortfolioMessage = {
   subject: string;
   message: string;
   createdAt: string;
+  repliedAt?: string;
+  lastReply?: string;
 };
 
 type MessageDocument = Omit<PortfolioMessage, "id"> & { _id: ObjectId };
@@ -68,5 +70,43 @@ export async function deleteMessage(id: string): Promise<boolean> {
     return result.deletedCount > 0;
   } catch {
     return false;
+  }
+}
+
+export async function getMessageById(
+  id: string,
+): Promise<PortfolioMessage | null> {
+  if (!ObjectId.isValid(id)) return null;
+  const collection = await getMessagesCollection();
+  if (!collection) return null;
+  try {
+    const doc = await collection.findOne({ _id: new ObjectId(id) });
+    if (!doc) return null;
+    const { _id, ...rest } = doc;
+    return { id: _id.toString(), ...rest };
+  } catch {
+    return null;
+  }
+}
+
+export async function markReplied(
+  id: string,
+  replyText: string,
+): Promise<void> {
+  if (!ObjectId.isValid(id)) return;
+  const collection = await getMessagesCollection();
+  if (!collection) return;
+  try {
+    await collection.updateOne(
+      { _id: new ObjectId(id) },
+      {
+        $set: {
+          repliedAt: new Date().toISOString(),
+          lastReply: replyText,
+        },
+      },
+    );
+  } catch {
+    // Reply email already sent; failing to record it is not fatal.
   }
 }

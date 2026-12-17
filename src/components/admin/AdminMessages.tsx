@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Mail, Reply, Trash2 } from "lucide-react";
+import { CheckCircle2, Mail, Reply, Send, Trash2, X } from "lucide-react";
 import type { PortfolioMessage } from "@/lib/messages-db";
 
-// Contact form inbox inside the admin dashboard.
+// Contact form inbox inside the admin dashboard, with a reply form.
+// Replies go from Rahad's Gmail to the sender.
 
 export default function AdminMessages({
   initialMessages,
@@ -12,6 +13,11 @@ export default function AdminMessages({
   initialMessages: PortfolioMessage[];
 }) {
   const [messages, setMessages] = useState(initialMessages);
+  const [replyingId, setReplyingId] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
 
   async function removeMessage(message: PortfolioMessage) {
     if (!window.confirm(`Delete message from ${message.name}?`)) return;
@@ -23,6 +29,50 @@ export default function AdminMessages({
     if (!response?.ok) setMessages(previous);
   }
 
+  function openReply(message: PortfolioMessage) {
+    setReplyingId(message.id);
+    setReplyText(`Hi ${message.name},\n\nThank you for your message.\n\n`);
+    setNotice("");
+    setError("");
+  }
+
+  async function sendReply(message: PortfolioMessage) {
+    if (!replyText.trim() || sending) return;
+    setSending(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/messages/reply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: message.id, message: replyText.trim() }),
+      });
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+      };
+      if (!response.ok) {
+        throw new Error(data.error ?? "Reply could not be sent.");
+      }
+      setMessages((current) =>
+        current.map((item) =>
+          item.id === message.id
+            ? {
+                ...item,
+                repliedAt: new Date().toISOString(),
+                lastReply: replyText.trim(),
+              }
+            : item,
+        ),
+      );
+      setReplyingId(null);
+      setReplyText("");
+      setNotice(`Reply sent to ${message.email}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Reply could not be sent.");
+    } finally {
+      setSending(false);
+    }
+  }
+
   return (
     <div className="mt-8">
       <h2 className="flex items-center gap-2 text-lg font-bold text-white">
@@ -30,9 +80,27 @@ export default function AdminMessages({
         Contact messages ({messages.length})
       </h2>
       <p className="mt-1 text-sm text-secondary">
-        Keu contact form theke mail korle ekhane asbe, ar Gmail-eo jabe
-        (GMAIL_APP_PASSWORD set thakle).
+        Keu contact form theke mail korle ekhane asbe, ar Gmail-eo jabe.
+        Reply button-e click kore ekhan thekei reply pathate parba.
       </p>
+
+      {notice ? (
+        <p
+          role="status"
+          className="mt-4 flex items-center gap-2 rounded-2xl border border-neon/40 bg-neon/10 px-5 py-3 text-sm text-white"
+        >
+          <CheckCircle2 className="size-4 text-neon" aria-hidden="true" />
+          {notice}
+        </p>
+      ) : null}
+      {error ? (
+        <p
+          role="alert"
+          className="mt-4 rounded-2xl border border-red-500/40 bg-red-500/10 px-5 py-3 text-sm text-red-200"
+        >
+          {error}
+        </p>
+      ) : null}
 
       {messages.length === 0 ? (
         <p className="mt-4 text-sm text-secondary">Ekhono kono message ashe nai.</p>
@@ -45,19 +113,31 @@ export default function AdminMessages({
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="font-bold text-white">{message.subject}</h3>
+                  <h3 className="flex flex-wrap items-center gap-2 font-bold text-white">
+                    {message.subject}
+                    {message.repliedAt ? (
+                      <span className="rounded-full bg-neon px-2.5 py-0.5 text-[11px] font-bold text-black uppercase">
+                        Replied
+                      </span>
+                    ) : null}
+                  </h3>
                   <p className="mt-0.5 text-sm text-secondary">
                     {message.name} · {message.email} ·{" "}
                     {new Date(message.createdAt).toLocaleString()}
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <a
-                    href={`mailto:${message.email}?subject=${encodeURIComponent(`Re: ${message.subject}`)}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold text-white hover:border-neon/60"
+                  <button
+                    type="button"
+                    onClick={() =>
+                      replyingId === message.id
+                        ? setReplyingId(null)
+                        : openReply(message)
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-full border border-neon/60 px-4 py-2 text-sm font-semibold text-neon transition-colors hover:bg-neon hover:text-black"
                   >
                     <Reply className="size-4" aria-hidden="true" /> Reply
-                  </a>
+                  </button>
                   <button
                     type="button"
                     onClick={() => removeMessage(message)}
@@ -67,9 +147,64 @@ export default function AdminMessages({
                   </button>
                 </div>
               </div>
+
               <p className="mt-3 text-sm whitespace-pre-wrap text-secondary">
                 {message.message}
               </p>
+
+              {message.lastReply && replyingId !== message.id ? (
+                <div className="mt-4 rounded-2xl border border-border bg-background/60 p-4">
+                  <p className="text-xs font-semibold tracking-wide text-neon uppercase">
+                    Your reply
+                  </p>
+                  <p className="mt-1 text-sm whitespace-pre-wrap text-secondary">
+                    {message.lastReply}
+                  </p>
+                </div>
+              ) : null}
+
+              {replyingId === message.id ? (
+                <form
+                  className="mt-4 rounded-2xl border border-neon/40 bg-background/60 p-4"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    sendReply(message);
+                  }}
+                >
+                  <label
+                    htmlFor={`reply-${message.id}`}
+                    className="text-sm font-semibold text-white"
+                  >
+                    Reply to {message.name} ({message.email})
+                  </label>
+                  <textarea
+                    id={`reply-${message.id}`}
+                    value={replyText}
+                    onChange={(event) => setReplyText(event.target.value)}
+                    rows={6}
+                    autoFocus
+                    placeholder="Write your reply..."
+                    className="mt-2 w-full rounded-xl border border-border bg-background/80 px-4 py-3 text-sm text-white placeholder:text-secondary focus:border-neon/60 focus:outline-none"
+                  />
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="submit"
+                      disabled={sending || !replyText.trim()}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-neon px-5 py-2.5 text-sm font-semibold text-black transition-transform hover:scale-[1.03] disabled:opacity-60"
+                    >
+                      <Send className="size-4" aria-hidden="true" />
+                      {sending ? "Sending..." : "Send reply"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setReplyingId(null)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-white hover:border-neon/60"
+                    >
+                      <X className="size-4" aria-hidden="true" /> Cancel
+                    </button>
+                  </div>
+                </form>
+              ) : null}
             </article>
           ))}
         </div>
