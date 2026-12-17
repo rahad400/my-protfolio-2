@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-// Favicon: Rahad's hero photo on the site's dark background.
+// Favicon: Rahad's hero photo, rounded (circle) on dark background.
 export const size = { width: 512, height: 512 };
 export const contentType = "image/png";
 
@@ -13,6 +13,8 @@ export default function Icon() {
           height: "100%",
           display: "flex",
           background: "#080a08",
+          borderRadius: "50%",
+          overflow: "hidden",
         }}
       >
         <img
@@ -20,7 +22,11 @@ export default function Icon() {
           alt=""
           width={512}
           height={512}
-          style={{ objectFit: "cover", objectPosition: "top" }}
+          style={{
+            objectFit: "cover",
+            objectPosition: "top",
+            borderRadius: "50%",
+          }}
         />
       </div>
     ),
