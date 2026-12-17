@@ -15,8 +15,10 @@ export default function AdminMessages({
   const [messages, setMessages] = useState(initialMessages);
   const [tab, setTab] = useState<"inbox" | "sent">("inbox");
   const [search, setSearch] = useState("");
+  // Replied mail leaves the Inbox and lives only in Sent.
+  const inboxMessages = messages.filter((message) => !message.repliedAt);
   const sentMessages = messages.filter((message) => message.repliedAt);
-  const tabMessages = tab === "inbox" ? messages : sentMessages;
+  const tabMessages = tab === "inbox" ? inboxMessages : sentMessages;
   const query = search.trim().toLowerCase();
   const visibleMessages = query
     ? tabMessages.filter((message) =>
@@ -132,7 +134,7 @@ export default function AdminMessages({
               tab === "inbox" ? "bg-black text-neon" : "bg-card text-secondary"
             }`}
           >
-            {messages.length}
+            {inboxMessages.length}
           </span>
         </button>
         <button
@@ -207,7 +209,9 @@ export default function AdminMessages({
           {query
             ? `"${search.trim()}" diye kono message paoa jay nai.`
             : tab === "inbox"
-              ? "Ekhono kono message ashe nai."
+              ? messages.length > 0
+                ? "Inbox khali — sob message-er reply hoye geche, Sent box-e ache."
+                : "Ekhono kono message ashe nai."
               : "Ekhono kono reply pathao nai. Inbox theke Reply kore pathale ekhane dekhabe."}
         </p>
       ) : (

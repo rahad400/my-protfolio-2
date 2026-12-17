@@ -34,9 +34,9 @@ export default async function AdminPage() {
         >
           <Mailbox className="size-5" aria-hidden="true" />
           Mailbox
-          {messages.length > 0 ? (
+          {messages.filter((message) => !message.repliedAt).length > 0 ? (
             <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-black px-1.5 py-0.5 text-xs font-bold text-neon">
-              {messages.length}
+              {messages.filter((message) => !message.repliedAt).length}
             </span>
           ) : null}
         </Link>
