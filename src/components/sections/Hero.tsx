@@ -90,7 +90,7 @@ export default function Hero() {
             className="mt-8 flex flex-wrap items-center gap-4"
           >
             <Button
-              href="#projects"
+              href="/projects"
               icon={<ArrowRight className="size-4" aria-hidden="true" />}
             >
               View My Work
