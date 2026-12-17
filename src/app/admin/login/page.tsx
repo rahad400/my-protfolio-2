@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lock } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -24,6 +25,15 @@ export default function AdminLoginPage() {
       const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
         setError(data.error ?? "Login failed. Try again.");
+        return;
+      }
+      // Account exists now — sign in with Better Auth.
+      const { error: signInError } = await authClient.signIn.email({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+      if (signInError) {
+        setError("Wrong email or password.");
         return;
       }
       router.push("/admin");

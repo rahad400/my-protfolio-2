@@ -1,4 +1,5 @@
-import { MongoClient, ObjectId, type Collection } from "mongodb";
+import { ObjectId, type Collection } from "mongodb";
+import { getMongoClient } from "@/lib/mongodb";
 import { projects as staticProjects } from "@/data/projects";
 import type { Project } from "@/types";
 
@@ -27,46 +28,13 @@ type ProjectDocument = Omit<PortfolioProject, "id"> & { _id: ObjectId };
 
 const COLLECTION = "portfolio_projects";
 
-// Reuse one MongoDB connection between requests (important on Vercel).
-const globalForMongo = globalThis as unknown as {
-  portfolioMongoClient?: Promise<MongoClient>;
-};
-
-// Database connection can be set two ways:
-// 1) MONGO_USR + MONGO_PASS + MONGO_CLUSTER (cluster host, e.g.
-//    cluster0.xxxxx.mongodb.net) — optional MONGO_DB for db name.
-// 2) A full MONGODB_URI connection string.
-function getMongoUri(): string | null {
-  if (process.env.MONGODB_URI) return process.env.MONGODB_URI;
-  const user = process.env.MONGO_USR;
-  const pass = process.env.MONGO_PASS;
-  const cluster = process.env.MONGO_CLUSTER;
-  if (!user || !pass || !cluster) return null;
-  const db = process.env.MONGO_DB || "portfolio";
-  return `mongodb+srv://${encodeURIComponent(user)}:${encodeURIComponent(pass)}@${cluster}/${db}?retryWrites=true&w=majority`;
-}
-
-function getClient(): Promise<MongoClient> | null {
-  const uri = getMongoUri();
-  if (!uri) return null;
-  if (!globalForMongo.portfolioMongoClient) {
-    globalForMongo.portfolioMongoClient = new MongoClient(uri, {
-      serverSelectionTimeoutMS: 8000,
-      maxPoolSize: 5,
-    }).connect();
-  }
-  return globalForMongo.portfolioMongoClient;
-}
-
 export async function getProjectsCollection(): Promise<Collection<ProjectDocument> | null> {
-  const clientPromise = getClient();
-  if (!clientPromise) return null;
+  const client = getMongoClient();
+  if (!client) return null;
   try {
-    const client = await clientPromise;
+    await client.connect();
     return client.db().collection<ProjectDocument>(COLLECTION);
   } catch {
-    // Reset so the next request can try connecting again.
-    globalForMongo.portfolioMongoClient = undefined;
     return null;
   }
 }

@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "better-auth": "^1.7.30",
     "framer-motion": "^14.9.1",
     "lucide-react": "^1.68.0",
     "mongodb": "^7.10.1",

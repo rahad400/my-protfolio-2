@@ -47,6 +47,23 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
-- `ADMIN_EMAILS` (optional): extra admin emails, comma-separated. All admin emails use the same `ADMIN_PASSWORD`.
+## Admin Dashboard
 
-- MongoDB: either `MONGO_USR` + `MONGO_PASS` + `MONGO_CLUSTER` (optional `MONGO_DB`), or a full `MONGODB_URI`.
+`/admin` lets Rahad add/edit/delete projects and control which ones
+show on the homepage (featured, visible, order). Login uses
+[Better Auth](https://www.better-auth.com) email + password stored
+in MongoDB. Public sign-up is disabled: only the emails in
+`ADMIN_EMAIL` / `ADMIN_EMAILS` can log in, all with the shared
+`ADMIN_PASSWORD`. The Better Auth account is created automatically
+on first login — no setup script needed.
+
+Environment variables (set in Vercel, see `.env.example`):
+
+- `ADMIN_EMAIL` — main admin login email
+- `ADMIN_EMAILS` (optional) — extra admin emails, comma-separated
+- `ADMIN_PASSWORD` — shared admin password
+- `BETTER_AUTH_SECRET` — long random secret (`openssl rand -hex 32`);
+  old `SESSION_SECRET` name also works as fallback
+- `BETTER_AUTH_URL` — `https://rahad-one-lac.vercel.app`
+- MongoDB: full connection string in `MONGODB_URI` or `MONGO_URL`,
+  or `MONGO_USR` + `MONGO_PASS` + `MONGO_CLUSTER` (optional `MONGO_DB`)

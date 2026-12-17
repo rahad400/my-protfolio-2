@@ -1,33 +1,23 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { timingSafeEqual } from "node:crypto";
+import { headers } from "next/headers";
+import { getAuth, getAuthSecret } from "@/lib/auth";
+import { getAdminEmails } from "@/lib/admin-emails";
+import { getMongoUri } from "@/lib/mongodb";
 
-// Simple single-admin auth.
-// Rahad logs in with ADMIN_EMAIL + ADMIN_PASSWORD (from environment
-// variables). After login we set a signed httpOnly cookie. The cookie
-// value is "expiry.signature" where the signature is an HMAC made with
-// SESSION_SECRET, so nobody can fake it without the secret.
+// Admin auth with Better Auth.
+// Only emails in ADMIN_EMAIL / ADMIN_EMAILS can log in, all with the
+// shared ADMIN_PASSWORD. Public sign-up is disabled in auth.ts, so
+// the Better Auth account is created here, server-side, the first
+// time an admin logs in with the correct env password.
 
-export const ADMIN_COOKIE = "portfolio_admin_session";
-const SESSION_DAYS = 7;
-
-function getSecret(): string {
-  return process.env.SESSION_SECRET ?? "";
-}
-
-// All admin emails: ADMIN_EMAIL plus optional ADMIN_EMAILS
-// (comma-separated) for extra admin accounts.
-export function getAdminEmails(): string[] {
-  const emails = [process.env.ADMIN_EMAIL ?? "", process.env.ADMIN_EMAILS ?? ""]
-    .join(",")
-    .split(",")
-    .map((email) => email.trim().toLowerCase())
-    .filter(Boolean);
-  return [...new Set(emails)];
-}
+export { getAdminEmails };
 
 export function isAdminConfigured(): boolean {
   return Boolean(
-    getAdminEmails().length && process.env.ADMIN_PASSWORD && getSecret(),
+    getAdminEmails().length &&
+      process.env.ADMIN_PASSWORD &&
+      getAuthSecret() &&
+      getMongoUri(),
   );
 }
 
@@ -51,32 +41,49 @@ export function checkAdminCredentials(email: string, password: string): boolean 
   return emailOk && passwordOk;
 }
 
-function sign(value: string): string {
-  return createHmac("sha256", getSecret()).update(value).digest("hex");
-}
+// Make sure a Better Auth user exists for this admin email, with the
+// env ADMIN_PASSWORD as its password. Called only after
+// checkAdminCredentials passed, so only Rahad can trigger it.
+// If the env password was changed in Vercel, the stored password is
+// updated to match, so login keeps working with the new password.
+export async function ensureAdminUser(email: string): Promise<boolean> {
+  const auth = getAuth();
+  const adminPassword = process.env.ADMIN_PASSWORD ?? "";
+  if (!auth || !adminPassword) return false;
 
-export function createSessionValue(): string {
-  const expiry = String(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
-  return `${expiry}.${sign(expiry)}`;
-}
+  const normalizedEmail = email.trim().toLowerCase();
+  const ctx = await auth.$context;
+  const existing = await ctx.internalAdapter.findUserByEmail(normalizedEmail);
+  const passwordHash = await ctx.password.hash(adminPassword);
 
-export function isValidSessionValue(value: string | undefined): boolean {
-  if (!value || !getSecret()) return false;
-  const [expiry, signature] = value.split(".");
-  if (!expiry || !signature) return false;
-  if (Number(expiry) < Date.now()) return false;
-  return safeEqual(signature, sign(expiry));
+  if (!existing) {
+    const user = await ctx.internalAdapter.createUser(
+      { email: normalizedEmail, name: "Admin", emailVerified: true },
+      { method: "email" },
+    );
+    await ctx.internalAdapter.createAccount({
+      userId: user.id,
+      providerId: "credential",
+      accountId: user.id,
+      password: passwordHash,
+    });
+    return true;
+  }
+
+  // Keep the stored password in sync with ADMIN_PASSWORD.
+  await ctx.internalAdapter.updatePassword(existing.user.id, passwordHash);
+  return true;
 }
 
 export async function isAdminLoggedIn(): Promise<boolean> {
-  const cookieStore = await cookies();
-  return isValidSessionValue(cookieStore.get(ADMIN_COOKIE)?.value);
+  const auth = getAuth();
+  if (!auth) return false;
+  try {
+    const session = await auth.api.getSession({ headers: await headers() });
+    if (!session) return false;
+    // Session alone is not enough: the email must be an admin email.
+    return getAdminEmails().includes(session.user.email.toLowerCase());
+  } catch {
+    return false;
+  }
 }
-
-export const sessionCookieOptions = {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax" as const,
-  path: "/",
-  maxAge: SESSION_DAYS * 24 * 60 * 60,
-};

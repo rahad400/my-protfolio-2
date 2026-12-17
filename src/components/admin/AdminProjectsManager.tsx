@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LogOut, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import type { PortfolioProject } from "@/lib/projects-db";
+import { authClient } from "@/lib/auth-client";
 
 type FormState = {
   id: string;
@@ -171,7 +172,7 @@ export default function AdminProjectsManager({
   }
 
   async function logout() {
-    await fetch("/api/admin/logout", { method: "POST" });
+    await authClient.signOut();
     router.push("/admin/login");
     router.refresh();
   }
@@ -198,7 +199,7 @@ export default function AdminProjectsManager({
 
       {!dbReady ? (
         <p role="alert" className="rounded-2xl border border-red-500/40 bg-red-500/10 px-5 py-4 text-sm text-red-200">
-          Database is not connected yet. Add MONGODB_URI in Vercel environment
+          Database is not connected yet. Add MONGO_URL (or MONGODB_URI) in Vercel environment
           variables, then redeploy. Until then the homepage shows the static
           project list.
         </p>
