@@ -103,32 +103,60 @@ export async function seedProjectsIfEmpty(
   );
 }
 
-// BANQUORA was added after the first seed, so make sure it exists
-// once (no duplicate) and shows on the homepage (max 3 rule stays).
-async function ensureBanquoraProject(
+// Homepage order Rahad chose: 1 BANQUORA, 2 ChangeNest, 3 Equipora.
+// Make sure both new projects exist once (no duplicate).
+async function ensureHomepageProjects(
   collection: Collection<ProjectDocument>,
 ): Promise<void> {
-  const existing = await collection.findOne({
-    title: { $regex: "^banquora$", $options: "i" },
-  });
-  if (existing) return;
   const now = new Date().toISOString();
-  await collection.insertOne({
-    _id: new ObjectId(),
-    title: "BANQUORA",
-    description:
-      "Full-stack catering platform with Customer, Manager and Admin dashboards, role-based auth, package booking, pay-after-completion payment, reviews and an Ask catering assistant.",
-    image: "/projects/banquora.svg",
-    liveUrl: "https://banquora-phi.vercel.app",
-    githubUrl: "https://github.com/rahad400/banquora",
-    backendGithubUrl: "https://github.com/rahad400/banquora_server",
-    tags: ["Next.js", "TypeScript", "Express.js", "MongoDB", "Better Auth"],
-    featured: true,
-    visibleOnHome: true,
-    order: 0,
-    createdAt: now,
-    updatedAt: now,
-  });
+  const wanted = [
+    {
+      title: "BANQUORA",
+      description:
+        "Full-stack catering platform with Customer, Manager and Admin dashboards, role-based auth, package booking, pay-after-completion payment, reviews and an Ask catering assistant.",
+      image: "/projects/banquora.svg",
+      liveUrl: "https://banquora-phi.vercel.app",
+      githubUrl: "https://github.com/rahad400/banquora",
+      backendGithubUrl: "https://github.com/rahad400/banquora_server",
+      tags: ["Next.js", "TypeScript", "Express.js", "MongoDB", "Better Auth"],
+      order: 1,
+    },
+    {
+      title: "ChangeNest",
+      description:
+        "Volunteer events platform where people can discover community events, join as volunteers and create social impact together.",
+      image: "/projects/changenest.svg",
+      liveUrl: "https://changenest.vercel.app",
+      githubUrl: "https://github.com/rahad400/changenest",
+      backendGithubUrl: "",
+      tags: ["Next.js", "TypeScript", "Express.js", "MongoDB"],
+      order: 2,
+    },
+  ];
+  for (const project of wanted) {
+    const existing = await collection.findOne({
+      title: { $regex: `^${project.title}$`, $options: "i" },
+    });
+    if (existing) {
+      await collection.updateOne(
+        { _id: existing._id },
+        { $set: { featured: true, visibleOnHome: true, order: project.order } },
+      );
+    } else {
+      await collection.insertOne({
+        _id: new ObjectId(),
+        ...project,
+        featured: true,
+        visibleOnHome: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+  }
+  await collection.updateMany(
+    { title: { $regex: "^equipora$", $options: "i" } },
+    { $set: { featured: true, visibleOnHome: true, order: 3 } },
+  );
 }
 
 export async function getAllProjects(): Promise<PortfolioProject[] | null> {
@@ -136,7 +164,7 @@ export async function getAllProjects(): Promise<PortfolioProject[] | null> {
   if (!collection) return null;
   try {
     await seedProjectsIfEmpty(collection);
-    await ensureBanquoraProject(collection);
+    await ensureHomepageProjects(collection);
     const docs = await collection
       .find({})
       .sort({ order: 1, createdAt: 1 })
