@@ -21,7 +21,7 @@ export default function AskChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "bot",
-      text: "Hi! Ami Rahad somporke bolte pari. Tar skill, project ba contact niye question koro.",
+      text: "Hi! I can tell you about Rahad. Ask me about his skills, projects or contact info.",
     },
   ]);
   const [input, setInput] = useState("");
