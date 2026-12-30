@@ -95,11 +95,18 @@ async function geminiAnswer(
   message: string,
   facts: string,
 ): Promise<string | null> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return null;
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    console.error("Ask chat: GEMINI_API_KEY is not set, using fallback");
+    return null;
+  }
+  // Try current models first. gemini-2.0-flash was retired, which made
+  // every call fail and silently fall back.
+  const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+  for (const model of models) {
   try {
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         method: "POST",
         headers: {
@@ -119,15 +126,24 @@ async function geminiAnswer(
         }),
       },
     );
-    if (!response.ok) return null;
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => "");
+      console.error(
+        `Ask chat: Gemini ${model} failed ${response.status}: ${errorText.slice(0, 300)}`,
+      );
+      continue;
+    }
     const data = (await response.json()) as {
       candidates?: { content?: { parts?: { text?: string }[] } }[];
     };
     const answer = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    return answer || null;
-  } catch {
-    return null;
+    if (answer) return answer;
+    console.error(`Ask chat: Gemini ${model} returned no answer text`);
+  } catch (error) {
+    console.error(`Ask chat: Gemini ${model} error`, error);
   }
+  }
+  return null;
 }
 
 export async function POST(request: Request) {
@@ -156,7 +172,7 @@ export async function POST(request: Request) {
   }
 
   const facts = await buildPortfolioFacts();
-  const answer =
-    (await geminiAnswer(message, facts)) ?? fallbackAnswer(message, facts);
-  return NextResponse.json({ answer });
+  const gemini = await geminiAnswer(message, facts);
+  const answer = gemini ?? fallbackAnswer(message, facts);
+  return NextResponse.json({ answer, source: gemini ? "gemini" : "fallback" });
 }
