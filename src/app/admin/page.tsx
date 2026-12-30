@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Mailbox } from "lucide-react";
+import { BarChart3, Mailbox } from "lucide-react";
 import { isAdminLoggedIn } from "@/server/auth/admin";
 import { getAllProjects } from "@/server/db/projects";
 import { getMessages } from "@/server/db/messages";
@@ -28,6 +28,14 @@ export default async function AdminPage() {
             which are featured, and their order.
           </p>
         </div>
+        <div className="flex flex-wrap gap-3">
+        <Link
+          href="/admin/analytics"
+          className="inline-flex items-center gap-2 rounded-full bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-transform hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
+        >
+          <BarChart3 className="size-5" aria-hidden="true" />
+          Live Views
+        </Link>
         <Link
           href="/admin/messages"
           className="relative inline-flex items-center gap-2 rounded-full bg-neon px-6 py-3 text-sm font-semibold text-black transition-transform hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
@@ -40,6 +48,7 @@ export default async function AdminPage() {
             </span>
           ) : null}
         </Link>
+        </div>
       </div>
       <AdminProjectsManager initialProjects={projects} />
     </section>

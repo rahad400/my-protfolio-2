@@ -4,6 +4,8 @@ import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
 import AnimatedBackground from "@/components/shared/AnimatedBackground";
 import ScrollToTop from "@/components/shared/ScrollToTop";
+import PageViewTracker from "@/components/shared/PageViewTracker";
+import AskChat from "@/components/shared/AskChat";
 import { contactInfo } from "@/data/contact";
 import {
   SITE_DESCRIPTION,
@@ -158,6 +160,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
+        <PageViewTracker />
+        <AskChat />
       </body>
     </html>
   );
