@@ -103,11 +103,40 @@ export async function seedProjectsIfEmpty(
   );
 }
 
+// BANQUORA was added after the first seed, so make sure it exists
+// once (no duplicate) and shows on the homepage (max 3 rule stays).
+async function ensureBanquoraProject(
+  collection: Collection<ProjectDocument>,
+): Promise<void> {
+  const existing = await collection.findOne({
+    title: { $regex: "^banquora$", $options: "i" },
+  });
+  if (existing) return;
+  const now = new Date().toISOString();
+  await collection.insertOne({
+    _id: new ObjectId(),
+    title: "BANQUORA",
+    description:
+      "Full-stack catering platform with Customer, Manager and Admin dashboards, role-based auth, package booking, pay-after-completion payment, reviews and an Ask catering assistant.",
+    image: "/projects/banquora.jpg",
+    liveUrl: "https://banquora-phi.vercel.app",
+    githubUrl: "https://github.com/rahad400/banquora",
+    backendGithubUrl: "https://github.com/rahad400/banquora_server",
+    tags: ["Next.js", "TypeScript", "Express.js", "MongoDB", "Better Auth"],
+    featured: true,
+    visibleOnHome: true,
+    order: 0,
+    createdAt: now,
+    updatedAt: now,
+  });
+}
+
 export async function getAllProjects(): Promise<PortfolioProject[] | null> {
   const collection = await getProjectsCollection();
   if (!collection) return null;
   try {
     await seedProjectsIfEmpty(collection);
+    await ensureBanquoraProject(collection);
     const docs = await collection
       .find({})
       .sort({ order: 1, createdAt: 1 })
