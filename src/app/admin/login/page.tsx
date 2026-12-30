@@ -89,7 +89,7 @@ export default function AdminLoginPage() {
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1.5 text-secondary transition-colors hover:text-white"
+                className="absolute top-1/2 right-2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-neon/15 text-neon transition-colors hover:bg-neon hover:text-black" 
               >
                 {showPassword ? (
                   <EyeOff className="size-5" aria-hidden="true" />
