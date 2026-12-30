@@ -77,7 +77,7 @@ const seedProjects: Omit<PortfolioProject, "id" | "createdAt" | "updatedAt">[] =
     description:
       "Workout tracking website built with Next.js and TypeScript — workout management, state handling and a responsive Tailwind CSS interface.",
     image: "/projects/fit-log.svg",
-    liveUrl: "",
+    liveUrl: "https://fit-log-gamma-ten.vercel.app/",
     githubUrl: "",
     backendGithubUrl: "",
     tags: ["Next.js", "TypeScript", "Tailwind CSS"],
@@ -157,6 +157,38 @@ async function ensureHomepageProjects(
     { title: { $regex: "^equipora$", $options: "i" } },
     { $set: { featured: true, visibleOnHome: true, order: 3 } },
   );
+  // Fit-Log: projects page only, with its live link, no duplicate.
+  const fitLogs = await collection
+    .find({ title: { $regex: "^fit-log$", $options: "i" } })
+    .sort({ createdAt: 1 })
+    .toArray();
+  const fitLog = {
+    title: "Fit-Log",
+    description:
+      "Workout library website to browse workouts, build a personal plan and save exercises — train with intent and log every set.",
+    image: "/projects/fit-log.svg",
+    liveUrl: "https://fit-log-gamma-ten.vercel.app/",
+    tags: ["Next.js", "TypeScript", "Tailwind CSS"],
+    featured: false,
+    visibleOnHome: false,
+    order: 4,
+    updatedAt: now,
+  };
+  if (fitLogs.length > 0) {
+    await collection.updateOne({ _id: fitLogs[0]._id }, { $set: fitLog });
+    const duplicateIds = fitLogs.slice(1).map((doc) => doc._id);
+    if (duplicateIds.length > 0) {
+      await collection.deleteMany({ _id: { $in: duplicateIds } });
+    }
+  } else {
+    await collection.insertOne({
+      _id: new ObjectId(),
+      ...fitLog,
+      githubUrl: "",
+      backendGithubUrl: "",
+      createdAt: now,
+    });
+  }
   // Homepage shows only these 3, in this order.
   await collection.updateMany(
     {
