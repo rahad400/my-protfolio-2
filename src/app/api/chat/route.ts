@@ -102,7 +102,7 @@ async function geminiAnswer(
   }
   // Try current models first. gemini-2.0-flash was retired, which made
   // every call fail and silently fall back.
-  const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+  const models = ["gemini-3.5-flash-lite"];
   for (const model of models) {
   try {
     const response = await fetch(
