@@ -36,6 +36,12 @@ export const metadata: Metadata = {
   keywords: [
     "Rahad",
     "Rahad developer",
+    "Rahad web developer",
+    "Rahad full stack developer",
+    "Rahad React developer",
+    "Rahad Next.js developer",
+    "Rahad TypeScript developer",
+    "Rahad Bangladesh",
     "junior full-stack developer Bangladesh",
     "React developer Bangladesh",
     "Next.js developer",
@@ -75,6 +81,9 @@ export const metadata: Metadata = {
       },
     ],
   },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
@@ -92,6 +101,7 @@ const personJsonLd = {
       "@type": "Person",
       "@id": `${SITE_URL}/#rahad`,
       name: "Rahad",
+      alternateName: ["Rahad Developer", "Rahad Full Stack Developer"],
       url: SITE_URL,
       image: `${SITE_URL}/image/rahad.png`,
       jobTitle: "Junior Full-Stack Developer",

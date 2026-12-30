@@ -80,9 +80,9 @@ export default function Hero() {
             {...fadeUp(0.24)}
             className="mt-4 max-w-xl text-base leading-relaxed text-secondary sm:text-lg"
           >
-            I&apos;m a developer who enjoys turning ideas into functional web
-            applications. I work with modern frontend technologies and explore
-            backend development to understand how complete applications work.
+            I&apos;m Rahad, a web developer from Bangladesh. I build
+            functional web applications with React, Next.js and TypeScript,
+            and connect them with Node.js, Express and MongoDB backends.
           </motion.p>
 
           <motion.div
