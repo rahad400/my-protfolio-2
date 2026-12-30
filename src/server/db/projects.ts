@@ -118,7 +118,7 @@ async function ensureBanquoraProject(
     title: "BANQUORA",
     description:
       "Full-stack catering platform with Customer, Manager and Admin dashboards, role-based auth, package booking, pay-after-completion payment, reviews and an Ask catering assistant.",
-    image: "/projects/banquora.jpg",
+    image: "/projects/banquora.svg",
     liveUrl: "https://banquora-phi.vercel.app",
     githubUrl: "https://github.com/rahad400/banquora",
     backendGithubUrl: "https://github.com/rahad400/banquora_server",
