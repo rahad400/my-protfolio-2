@@ -157,6 +157,15 @@ async function ensureHomepageProjects(
     { title: { $regex: "^equipora$", $options: "i" } },
     { $set: { featured: true, visibleOnHome: true, order: 3 } },
   );
+  // Homepage shows only these 3, in this order.
+  await collection.updateMany(
+    {
+      title: {
+        $not: { $regex: "^(banquora|changenest|equipora)$", $options: "i" },
+      },
+    },
+    { $set: { visibleOnHome: false } },
+  );
 }
 
 export async function getAllProjects(): Promise<PortfolioProject[] | null> {
