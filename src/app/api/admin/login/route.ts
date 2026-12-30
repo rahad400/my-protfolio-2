@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const ok = await ensureAdminUser(body.email);
+    const ok = await ensureAdminUser(body.email, body.password);
     if (!ok) throw new Error("ensure failed");
   } catch {
     return NextResponse.json(

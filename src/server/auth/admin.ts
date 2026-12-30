@@ -29,15 +29,33 @@ function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(bufferA, bufferB);
 }
 
+// Env values pasted in Vercel sometimes carry spaces or quotes.
+function cleanEnv(value: string | undefined): string {
+  return (value ?? "").trim().replace(/^["']|["']$/g, "");
+}
+
+// Accept ADMIN_PASSWORD or ADMIN_PASS: if an old value is still set
+// under one name in Vercel, the password set under the other name
+// must still work.
+export function getAdminPasswords(): string[] {
+  const passwords = [
+    cleanEnv(process.env.ADMIN_PASSWORD),
+    cleanEnv(process.env.ADMIN_PASS),
+  ].filter(Boolean);
+  return [...new Set(passwords)];
+}
+
 export function checkAdminCredentials(email: string, password: string): boolean {
-  const adminPassword = process.env.ADMIN_PASSWORD || process.env.ADMIN_PASS || "";
-  if (!adminPassword) return false;
+  const adminPasswords = getAdminPasswords();
+  if (!adminPasswords.length) return false;
 
   const enteredEmail = email.trim().toLowerCase();
   const emailOk = getAdminEmails().some((adminEmail) =>
     safeEqual(enteredEmail, adminEmail),
   );
-  const passwordOk = safeEqual(password, adminPassword);
+  const passwordOk = adminPasswords.some((adminPassword) =>
+    safeEqual(password, adminPassword),
+  );
   return emailOk && passwordOk;
 }
 
@@ -46,9 +64,16 @@ export function checkAdminCredentials(email: string, password: string): boolean 
 // checkAdminCredentials passed, so only Rahad can trigger it.
 // If the env password was changed in Vercel, the stored password is
 // updated to match, so login keeps working with the new password.
-export async function ensureAdminUser(email: string): Promise<boolean> {
+export async function ensureAdminUser(
+  email: string,
+  enteredPassword?: string,
+): Promise<boolean> {
   const auth = getAuth();
-  const adminPassword = process.env.ADMIN_PASSWORD || process.env.ADMIN_PASS || "";
+  // Sync DB hash to the exact password that passed the env check.
+  const adminPassword =
+    enteredPassword && getAdminPasswords().includes(enteredPassword)
+      ? enteredPassword
+      : getAdminPasswords()[0] || "";
   if (!auth || !adminPassword) return false;
 
   const normalizedEmail = email.trim().toLowerCase();
