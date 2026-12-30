@@ -10,9 +10,9 @@ import { MessageCircle, Send, X } from "lucide-react";
 type ChatMessage = { role: "user" | "bot"; text: string };
 
 const SUGGESTIONS = [
-  "Rahad ki ki pare?",
-  "Project gula ki ki?",
-  "Contact kivabe korbo?",
+  "What skills does Rahad have?",
+  "What projects has Rahad built?",
+  "How can I contact Rahad?",
 ];
 
 export default function AskChat() {
@@ -51,13 +51,13 @@ export default function AskChat() {
         ...prev,
         {
           role: "bot",
-          text: data.answer || "Sorry, ekhon answer dite parchi na.",
+          text: data.answer || "Sorry, I can't answer right now.",
         },
       ]);
     } catch {
       setMessages((prev) => [
         ...prev,
-        { role: "bot", text: "Sorry, connection problem. Abar try koro." },
+        { role: "bot", text: "Sorry, connection problem. Please try again." },
       ]);
     } finally {
       setLoading(false);
@@ -72,7 +72,7 @@ export default function AskChat() {
             <div>
               <p className="font-semibold text-white">Ask</p>
               <p className="text-xs text-secondary">
-                Rahad somporke question koro
+                Ask about Rahad
               </p>
             </div>
             <button
@@ -100,7 +100,7 @@ export default function AskChat() {
             ))}
             {loading ? (
               <div className="max-w-[85%] rounded-2xl bg-white/5 px-4 py-2.5 text-sm text-secondary">
-                Likhtesi...
+                Typing...
               </div>
             ) : null}
             <div ref={bottomRef} />
@@ -129,7 +129,7 @@ export default function AskChat() {
             <input
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="Question likho..."
+              placeholder="Type your question..."
               maxLength={500}
               className="flex-1 rounded-full bg-white/5 px-4 py-2.5 text-sm text-white outline-none placeholder:text-secondary"
             />

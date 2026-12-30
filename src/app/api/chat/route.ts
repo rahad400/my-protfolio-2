@@ -48,8 +48,17 @@ async function buildPortfolioFacts(): Promise<string> {
   ].join("\n\n");
 }
 
+// Default language is English. If the visitor writes in Bangla or
+// Banglish, answer in Bangla; otherwise answer in English.
+function isBangla(message: string): boolean {
+  return /[\u0980-\u09FF]|\b(ki|kivabe|kemon|pare|jan|kaj|banai|jogajog|somporke|gula|korbo|acho|tumi)\b/i.test(
+    message,
+  );
+}
+
 function fallbackAnswer(message: string, facts: string): string {
   const text = message.toLowerCase();
+  const bangla = isBangla(message);
   if (/skill|tech|stack|pare|jan|express|react|next|mongo/.test(text)) {
     const skills = skillCategories
       .map(
@@ -57,19 +66,29 @@ function fallbackAnswer(message: string, facts: string): string {
           `${category.title}: ${category.items.map((item) => item.name).join(", ")}`,
       )
       .join("\n");
-    return `Rahad-er skills:\n${skills}`;
+    return bangla
+      ? `Rahad-er skills:\n${skills}`
+      : `Rahad's skills:\n${skills}`;
   }
   if (/project|kaj|work|banai|equipora|banquora|changenest/.test(text)) {
     const projectSection = facts.split("Projects:\n")[1]?.split("\n\n")[0];
-    return `Rahad-er projects:\n${projectSection ?? ""}`;
+    return bangla
+      ? `Rahad-er projects:\n${projectSection ?? ""}`
+      : `Rahad's projects:\n${projectSection ?? ""}`;
   }
   if (/contact|email|hire|job|linkedin|github|whatsapp|jogajog/.test(text)) {
-    return `Rahad-er sathe jogajog:\nEmail: rahad56709@gmail.com\nGitHub: ${contactInfo.github}\nLinkedIn: ${contactInfo.linkedin}\nWhatsApp: ${contactInfo.whatsapp}`;
+    return bangla
+      ? `Rahad-er sathe jogajog:\nEmail: rahad56709@gmail.com\nGitHub: ${contactInfo.github}\nLinkedIn: ${contactInfo.linkedin}\nWhatsApp: ${contactInfo.whatsapp}`
+      : `Contact Rahad:\nEmail: rahad56709@gmail.com\nGitHub: ${contactInfo.github}\nLinkedIn: ${contactInfo.linkedin}\nWhatsApp: ${contactInfo.whatsapp}`;
   }
   if (/ke|who|about|porichoy|bangladesh|developer/.test(text)) {
-    return "Rahad ekjon Full-Stack Developer, Bangladesh theke. React, Next.js, TypeScript, Node.js, Express.js ar MongoDB diye web application banay.";
+    return bangla
+      ? "Rahad ekjon Full-Stack Developer, Bangladesh theke. React, Next.js, TypeScript, Node.js, Express.js ar MongoDB diye web application banay."
+      : "Rahad is a Full-Stack Developer from Bangladesh. He builds web applications with React, Next.js, TypeScript, Node.js, Express.js and MongoDB.";
   }
-  return "Ami Rahad somporke bolte pari — tar skill, project ba contact niye question koro. Jemon: \"Rahad ki ki pare?\" ba \"Project gula ki ki?\"";
+  return bangla
+    ? "Ami Rahad somporke bolte pari — tar skill, project ba contact niye question koro. Jemon: \"Rahad ki ki pare?\" ba \"Project gula ki ki?\""
+    : "I can tell you about Rahad — ask me about his skills, projects or contact info. For example: \"What skills does Rahad have?\" or \"What projects has Rahad built?\"";
 }
 
 async function geminiAnswer(
@@ -92,7 +111,7 @@ async function geminiAnswer(
             {
               parts: [
                 {
-                  text: `You are the assistant on Rahad's portfolio website. Answer the visitor's question using ONLY the facts below. Never invent anything. If the answer is not in the facts, say you don't know and suggest contacting Rahad. Reply in the same language the visitor used (English or Bangla/Banglish). Keep it short and friendly. Never call Rahad "junior".\n\nFACTS:\n${facts}\n\nQUESTION: ${message}`,
+                  text: `You are the assistant on Rahad's portfolio website. Answer the visitor's question using ONLY the facts below. Never invent anything. If the answer is not in the facts, say you don't know and suggest contacting Rahad. Your default language is English: always reply in English unless the visitor clearly writes in Bangla or Banglish, in which case reply in Bangla. Keep it short and friendly. Never call Rahad "junior".\n\nFACTS:\n${facts}\n\nQUESTION: ${message}`,
                 },
               ],
             },
@@ -117,7 +136,7 @@ export async function POST(request: Request) {
     "unknown";
   if (isRateLimited(visitorKey)) {
     return NextResponse.json(
-      { answer: "Ektu aste — 1 minute-e onek question hoye geche. Ektu pore abar try koro." },
+      { answer: "Too many questions in one minute. Please try again shortly." },
       { status: 429 },
     );
   }
@@ -131,7 +150,7 @@ export async function POST(request: Request) {
       : "";
   if (!message) {
     return NextResponse.json(
-      { answer: "Question likho, ami Rahad somporke answer dibo." },
+      { answer: "Please type a question about Rahad." },
       { status: 400 },
     );
   }
